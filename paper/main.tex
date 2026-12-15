@@ -506,9 +506,18 @@ To eliminate case-split omissions of the kind identified in Section~\ref{sec:upp
 
 Running \texttt{lake build} and \texttt{lake env lean scripts/verify\_axioms.lean} verifies that all $25$ audited declarations compile with zero warnings, zero occurrences of \texttt{sorryAx}, and zero uses of \texttt{Lean.ofReduceBool} or \texttt{Lean.trustCompiler} (\texttt{native\_decide}), depending exclusively on the three standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. (The finite witness verification for the necessity half of Proposition~\ref{prop:complete-iff} and the elementary limit squeeze of Corollary~\ref{cor:non-oscillation} are direct analytic deductions complementing these $25$ kernel-checked declarations.)
 
-\section*{Acknowledgment and Disclosure}
+\section*{Declarations and Data Availability}
 
-Generative AI tools (large language model coding and reasoning assistants) were used extensively during this project to assist with literature search, exploratory case analysis, Python verification scripting, manuscript drafting and editing, and Lean~4 proof tactic implementation. Every mathematical proof, cited theorem, and boundary case was checked against primary sources, and all $25$ formal theorems and certificate soundness lemmas were independently verified from first principles by the Lean~4 kernel (\texttt{v4.36.0} with Mathlib). The author assumes full responsibility for the accuracy and originality of the manuscript. The author received no external funding and declares no competing financial or non-financial interests.
+\noindent\textbf{Data and Code Availability.}
+The complete Lean~4 formalization (\texttt{Erdos644}), verification scripts, JSON summary data, and LaTeX source are openly archived at \url{https://github.com/ramuza0113-sketch/erdos-644-transversals-lean4} and permanently deposited on Zenodo at \href{https://doi.org/10.5281/zenodo.25223442}{doi:10.5281/zenodo.25223442} (software, \texttt{v1.0.0}) and \href{https://doi.org/10.5281/zenodo.25223344}{doi:10.5281/zenodo.25223344} (preprint).
+
+\medskip
+\noindent\textbf{Funding and Competing Interests.}
+The author received no external funding for this work and declares no competing financial or non-financial interests.
+
+\medskip
+\noindent\textbf{Acknowledgment and AI Disclosure.}
+Generative AI tools (large language model coding and reasoning assistants) were used extensively during this project to assist with literature search, exploratory case analysis, Python verification scripting, manuscript drafting and editing, and Lean~4 proof tactic implementation. Every mathematical proof, cited theorem, and boundary case was checked against primary sources, and all $25$ formal theorems and certificate soundness lemmas were independently verified from first principles by the Lean~4 kernel (\texttt{v4.36.0} with Mathlib). The author assumes full responsibility for the accuracy and originality of the manuscript.
 
 \begin{thebibliography}{99}
 

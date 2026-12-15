@@ -1,6 +1,9 @@
 # Erdős Problem 644: Local-to-Global 2-Transversals in Uniform Hypergraphs (Lean 4 Formalization)
 
-Pure-kernel **Lean 4 (`v4.36.0` + Mathlib `v4.36.0`)** formalization and accompanying LaTeX manuscript for **Erdős Problem 644** ([erdosproblems.com/644](https://www.erdosproblems.com/644)), originally posed by Erdős, Fon-Der-Flaass, Kostochka, and Tuza (`[EFKT92]`, *Random Structures & Algorithms* 3 (1992), 43–52) and investigated by Fon-Der-Flaass, Kostochka, and Woodall (`[FKW99]`, *Discrete Mathematics* 207 (1999), 277–284).
+[![Zenodo Preprint](https://img.shields.io/badge/Zenodo%20Preprint-10.5281%2Fzenodo.25223344-blue)](https://doi.org/10.5281/zenodo.25223344)
+[![Zenodo Software](https://img.shields.io/badge/Zenodo%20Software-10.5281%2Fzenodo.25223442-blue)](https://doi.org/10.5281/zenodo.25223442)
+
+Pure-kernel **Lean 4 (`v4.36.0` + Mathlib `v4.36.0`)** formalization and accompanying LaTeX manuscript for **Erdős Problem 644** ([erdosproblems.com/644](https://www.erdosproblems.com/644)), originally posed by Erdős, Fon-Der-Flaass, Kostochka, and Tuza (`[EFKT92]`, *Siberian Advances in Mathematics* 2 (1992), 82–88) and investigated by Fon-Der-Flaass, Kostochka, and Woodall (`[FKW99]`, *Discrete Mathematics* 207 (1999), 277–284).
 
 ## Main Formalized Results (`0 sorry`, `0 native_decide`, `0 custom axioms`)
 

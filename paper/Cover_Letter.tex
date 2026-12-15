@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+
+\emergencystretch=1.5em
+\pagestyle{empty}
+
+\begin{document}
+
+\noindent December 15, 2026
+
+\medskip
+\noindent Editorial Office\\
+\textit{Graphs and Combinatorics}\\
+Springer Nature
+
+\medskip
+\noindent\textbf{Subject: Submission of original research article (Subscription / non-OA model, APC \$0)}
+
+\medskip
+\noindent Dear Editors,
+
+\medskip
+\noindent Please consider the enclosed manuscript,
+\begin{quote}
+\textit{Local-to-Global $2$-Transversals in Uniform Hypergraphs: Complete Extremal Families, Four-Candidate Cover Bounds, and Monotonicity on Erd\H{o}s Problem 644},
+\end{quote}
+by Katsutoshi Hashimoto, for publication as a regular research article in \textit{Graphs and Combinatorics} under the traditional subscription (non-open-access, zero article processing charge) publishing model.
+
+\medskip
+\noindent The paper studies the local-to-global transversal function $f(k,r) = f(k,r,2)$ introduced by Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza (1992) and highlighted as Erd\H{o}s Problem 644, with focus on the first unsettled threshold $r = 7$. Our main contributions are:
+\begin{sloppypar}
+\begin{enumerate}
+\item A complete classification of the $(7,2)$ property for complete uniform hypergraphs $\binom{[n]}{k}$, proving in particular that $\binom{[7m+2]}{4m+1}$ satisfies property $(7,2)$ for every $m \ge 1$ and hence $f(4m+1, 7) \ge 3m + 2 = \lfloor \frac{3}{4}(4m+1)\rfloor + 2$.
+\item An explicit four-candidate complementary-pair global transversal bound for $(7,2)$-hypergraphs in terms of triple pairwise overlaps, together with a complete, formally verified repair of three boundary omissions in the 1999 proof of $f(k,7) \le \lceil 7k/8\rceil$ for $k \ge 8$ by Fon-Der-Flaass, Kostochka, and Woodall. Combining these upper bounds with our lower-bound family determines the exact values $f(5,7) = 5$ and $f(9,7) = 8$, as well as the boundary value $f(2,5) = 3$.
+\item Monotonicity $f(k,r) \le f(k+1,r)$ for all $k \ge 0$ and $r \ge 3$ (eliminating periodic oscillations of $f(k,r)/k$ modulo any $d \ge 1$), counterexamples to exact super-multiplicativity at $k_0 \in \{5, 9\}$ obstructing black-box vertex blow-ups, and an $\mathbb{F}_2^d$ affine parity-code barrier explaining why multi-constraint binary parity hypergraphs cannot asymptotically improve the constant $3/4$.
+\end{enumerate}
+\end{sloppypar}
+
+\medskip
+\noindent All $25$ main theorems, corollaries, and certificate soundness lemmas are machine-checked in the Lean~4 theorem prover (version 4.36.0 with Mathlib) using only standard foundational axioms and zero unproved goals. As disclosed transparently in the Acknowledgment and Disclosure section of the manuscript, generative AI tools assisted in literature organization, proof exploration, manuscript drafting, and Lean~4 formalization; the author takes full responsibility for every mathematical claim and reference.
+
+\medskip
+\noindent This manuscript is original, is not under consideration by any other journal, and presents no conflicts of interest.
+
+\medskip
+\noindent Sincerely,
+
+\medskip
+\noindent Mr.\ Katsutoshi Hashimoto\\
+Independent Researcher, Kyoto, Japan\\
+E-mail: \texttt{ramuza0113@gmail.com}\\
+ORCID: \href{https://orcid.org/0009-0009-8292-5085}{0009-0009-8292-5085}
+
+\end{document}

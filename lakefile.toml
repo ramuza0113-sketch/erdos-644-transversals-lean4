@@ -1,0 +1,11 @@
+name = "Erdos644"
+defaultTargets = ["Erdos644"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Erdos644"
+globs = ["Erdos644", "Erdos644.+"]

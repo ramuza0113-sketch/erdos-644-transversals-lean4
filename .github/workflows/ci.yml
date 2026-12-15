@@ -1,0 +1,23 @@
+name: Lean 4 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          test: false
+      - name: Verify kernel axioms (zero sorry, zero native_decide, zero custom axioms)
+        run: |
+          OUT=$(lake env lean scripts/verify_axioms.lean)
+          echo "$OUT"
+          if echo "$OUT" | grep -E "sorryAx|ofReduceBool|trustCompiler"; then
+            echo "ERROR: Forbidden axiom detected!"
+            exit 1
+          fi

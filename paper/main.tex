@@ -23,9 +23,8 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{\textbf{Local-to-Global $2$-Transversals in Uniform Hypergraphs:\\
-Complete Extremal Families, Four-Candidate Cover Bounds,\\
-and Monotonicity on Erd\H{o}s Problem 644}}
+\title{\textbf{Bounds and exact values for $2$-transversals in uniform hypergraphs\\
+with property $(7,2)$}}
 
 \author{Katsutoshi Hashimoto\\
 \small Independent Researcher, Kyoto, Japan\\
@@ -37,220 +36,186 @@ and Monotonicity on Erd\H{o}s Problem 644}}
 \maketitle
 
 \begin{abstract}
-For integers $k \ge 1$ and $r > t \ge 1$, a hypergraph $\mathcal{F}$ satisfies property $(r,t)$ if every subhypergraph of $\mathcal{F}$ with at most $r$ edges admits a transversal of size at most $t$; let $f(k,r) = f(k,r,2)$ denote the supremum of the minimum transversal size $\tau(\mathcal{F})$ over all $k$-uniform hypergraphs with property $(r,2)$. Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza (1992) determined $f(k,r)$ for $3 \le r \le 6$, and Erd\H{o}s Problem~644 asks whether $f(k,7) = (\frac{3}{4} + o(1))k$ and whether $\lim_{k \to \infty} f(k,r)/k$ exists for every $r \ge 3$.
-
-We establish three groups of results on $f(k,r)$, with emphasis on $r = 7$. First, we classify the $(7,2)$ property for all complete uniform hypergraphs $\binom{[n]}{k}$, proving in particular that for every $m \ge 1$ the complete $(4m+1)$-uniform hypergraph $\binom{[7m+2]}{4m+1}$ satisfies property $(7,2)$ and has transversal number $3m+2$, so that $f(4m+1,7) \ge 3m+2 = \lfloor \frac{3}{4}(4m+1)\rfloor + 2$. Second, we prove an explicit four-candidate global transversal bound for $(7,2)$-hypergraphs in terms of pairwise intersections of triple-disjoint edges, and give a complete proof of the upper bound $f(k,7) \le \lceil 7k/8\rceil$ ($k \ge 8$) of Fon-Der-Flaass, Kostochka, and Woodall (1999) that repairs three boundary omissions in their case analysis. Combining these upper and lower bounds yields the new exact values $f(5,7) = 5$ and $f(9,7) = 8$, together with the boundary value $f(2,5) = 3$. Third, we prove monotonicity $f(k,r) \le f(k+1,r)$ for all $k \ge 0$ and $r \ge 3$, ruling out periodic residue-class oscillations of $f(k,r)/k$, exhibit counterexamples to exact super-multiplicativity at $k_0 \in \{5,9\}$ that rule out black-box vertex blow-ups, and prove an $\mathbb{F}_2^d$ affine parity-code transversal bound showing why binary linear parity constraints cannot raise the asymptotic constant above $3/4$. All $25$ audited declarations (main theorems, corollaries, and decision-tree certificate soundness proofs) are formally verified in the Lean~4 theorem prover (version 4.36.0 with Mathlib) using only standard foundational axioms, with an independent Python script generating and cross-checking the finite summary table.
+For integers $k \ge 1$ and $r > t \ge 1$, a hypergraph $\mathcal{F}$ has property $(r,t)$ if every subfamily of $\mathcal{F}$ with at most $r$ edges has a transversal of size at most $t$. Let $f(k,r) = f(k,r,2)$ denote the maximum of the transversal number $\tau(\mathcal{F})$ over all $k$-uniform hypergraphs $\mathcal{F}$ with property $(r,2)$. Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza (1992) determined $f(k,r)$ for $3 \le r \le 6$, and Erd\H{o}s Problem~644 asks whether $f(k,7) = (\frac{3}{4} + o(1))k$ and whether $\lim_{k \to \infty} f(k,r)/k$ exists for every $r \ge 3$. In this paper we determine all pairs $(n,k)$ for which the complete $k$-uniform hypergraph $\binom{[n]}{k}$ has property $(7,2)$; in particular, $\binom{[7m+2]}{4m+1}$ has property $(7,2)$ for every $m \ge 1$, giving $f(4m+1,7) \ge 3m+2 = \lfloor \frac{3}{4}(4m+1)\rfloor + 2$. On the upper-bound side, we give a four-set global transversal bound for $(7,2)$-hypergraphs containing three edges with empty common intersection, and provide a self-contained proof of $f(k,7) \le \lceil 7k/8\rceil$ ($k \ge 8$) that fills in three boundary cases in the argument of Fon-Der-Flaass, Kostochka, and Woodall (1999). Together with $f(k,7) \le k$ ($k \ge 2$), these bounds yield $f(5,7) = 5$ and $f(9,7) = 8$, as well as $f(2,5) = 3$. We also prove $f(k,r) \le f(k+1,r)$ for all $k \ge 0$ and $r \ge 3$, record counterexamples to exact super-multiplicativity at $k \in \{5,9\}$, and bound the transversal number of $\mathbb{F}_2^d$ affine parity hypergraphs. All $25$ audited declarations are formally verified in Lean~4 (version 4.36.0 with Mathlib), with an independent Python script checking the finite summary table.
 \end{abstract}
 
-\noindent\textbf{Keywords:} uniform hypergraph, transversal number, Helly-type property, property $(7,2)$, intersecting family, Fano plane, Lean~4 formal verification.
+\noindent\textbf{Keywords:} uniform hypergraph, transversal number, property $(7,2)$, intersecting family, Fano plane, formal verification.
 
 \smallskip
 \noindent\textbf{2020 Mathematics Subject Classification:} 05C65, 05D15, 05D05, 68V20.
 
 \section{Introduction}
 
-Local-to-global transversal problems, initiated systematically by Erd\H{o}s, Hajnal, and Tuza~\cite{EHT91} and Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{EFKT92}, ask how tightly the global transversal number $\tau(\mathcal{F})$ of a $k$-uniform hypergraph $\mathcal{F}$ is controlled by local transversal conditions on fixed-size subfamilies. Throughout this paper, a \emph{transversal} (or \emph{hitting set}) of a set family $\mathcal{F}$ on a vertex set $V$ is a finite subset $S \subseteq V$ such that $S \cap e \neq \emptyset$ for every $e \in \mathcal{F}$, and $\tau(\mathcal{F})$ denotes the minimum cardinality of such a set $S$ (or $+\infty$ if none exists). Following~\cite{EFKT92,FKW99,Ko02}, we say that $\mathcal{F}$ has \emph{property $(r,t)$} if every finite subfamily $\mathcal{E} \subseteq \mathcal{F}$ with $|\mathcal{E}| \le r$ admits a transversal of size at most $t$, and we write
+A \emph{transversal} of a family $\mathcal{F}$ of sets on a vertex set $V$ is a finite subset $S \subseteq V$ meeting every edge $e \in \mathcal{F}$. The \emph{transversal number} $\tau(\mathcal{F})$ is the minimum cardinality of a transversal of $\mathcal{F}$ (or $+\infty$ if no finite transversal exists). Following Erd\H{o}s, Hajnal, and Tuza~\cite{EHT91} and Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{EFKT92}, we say that $\mathcal{F}$ has \emph{property $(r,t)$} if every finite subfamily $\mathcal{E} \subseteq \mathcal{F}$ with $|\mathcal{E}| \le r$ has a transversal of size at most $t$, and define
 \[
-  f(k,r,t) := \sup\bigl\{\tau(\mathcal{F}) : \mathcal{F} \text{ is a $k$-uniform hypergraph with property $(r,t)$}\bigr\},
+  f(k,r,t) := \sup\bigl\{\tau(\mathcal{F}) : \mathcal{F} \text{ is a $k$-uniform hypergraph with property $(r,t)$}\bigr\}.
 \]
-abbreviating $f(k,r) := f(k,r,2)$ for the $2$-transversal case.
+Throughout this paper we focus on $t = 2$ and write $f(k,r) := f(k,r,2)$.
 
-For $t = 1$, property $(2,1)$ simply asserts that $\mathcal{F}$ is pairwise intersecting, and $f(k,2,1) = k$. Already for $t = 2$, the dependence on $r$ becomes rich. Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{EFKT92} determined $f(k,r)$ exactly for $3 \le r \le 6$ and sufficiently large $k$:
+For $3 \le r \le 6$, Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{EFKT92} determined $f(k,r)$ exactly for all sufficiently large $k$:
 \begin{equation}\label{eq:efkt-known}
   f(k,3) = 2k \; (k \ge 1), \quad
   f(k,4) = \Bigl\lfloor \frac{3k}{2}\Bigr\rfloor \; (k \ge 2), \quad
   f(k,5) = \Bigl\lfloor \frac{5k}{4}\Bigr\rfloor \; (k \ge 3), \quad
   f(k,6) = k \; (k \ge 2).
 \end{equation}
-The first value of $r$ for which the asymptotic slope of $f(k,r)/k$ remains unknown is $r = 7$. In his 1997 problem paper~\cite{Er97d}, Erd\H{o}s posed two questions, cataloged as Erd\H{o}s Problem~644~\cite{Bl26} and formalized in the \emph{Formal Conjectures} benchmark~\cite{FC26}:
+For $r = 7$, even the asymptotic ratio $f(k,7)/k$ remains open. Erd\H{o}s~\cite{Er97d} asked the following two questions, listed as Problem~644 in~\cite{Bl26} and formalized in~\cite{FC26}:
 \begin{enumerate}[label=(\roman*)]
-\item Is it true that $f(k,7) = (\frac{3}{4} + o(1))k$ as $k \to \infty$?
-\item Does there exist, for every integer $r \ge 3$, a positive constant $c_r$ such that $f(k,r) = (c_r + o(1))k$ as $k \to \infty$?
+\item Does $f(k,7) = (\frac{3}{4} + o(1))k$ hold as $k \to \infty$?
+\item For every integer $r \ge 3$, does there exist a constant $c_r > 0$ such that $f(k,r) = (c_r + o(1))k$ as $k \to \infty$?
 \end{enumerate}
 
-The lower bound $f(k,7) \ge \lceil 3k/4\rceil$ follows from complete uniform hypergraphs via double counting against the Fano plane $\mathrm{PG}(2,2)$. In 1999, Fon-Der-Flaass, Kostochka, and Woodall~\cite{FKW99} showed two landmark results for $r = 7$: first, for $k = 4m$ ($m \ge 4$, proved in detail for $m \ge 10$), a parity subhypergraph of $\binom{[7m+1]}{4m}$ achieves $f(4m,7) \ge 3m+1$, disproving the naive guess $f(k,7) \le \lceil 3k/4\rceil$; second, for all $k \ge 8$, a local seven-edge contradiction argument yields the upper bound
+Let $K_n^{(k)} := \binom{[n]}{k}$ denote the complete $k$-uniform hypergraph on $[n] := \{0,1,\dots,n-1\}$, which has $\tau(K_n^{(k)}) = n - k + 1$ for $1 \le k \le n$. As noted in~\cite{FKW99}, for $3 \le r \le 6$ and $k \ge 3$ the extremal value $f(k,r)$ in~\eqref{eq:efkt-known} is attained by the largest complete $k$-uniform hypergraph possessing property $(r,2)$. At $r = 7$ and $k = 4m$, simple double counting shows that $K_{7m-1}^{(4m)}$ has property $(7,2)$ and $\tau(K_{7m-1}^{(4m)}) = 3m$, whereas $K_{7m}^{(4m)}$ fails property $(7,2)$ by blowing up the complements of the seven lines of the Fano plane $\mathrm{PG}(2,2)$. Fon-Der-Flaass, Kostochka, and Woodall~\cite{FKW99} showed that $r = 7$ is the first threshold where non-complete hypergraphs improve on $K_{7m-1}^{(4m)}$: for $m \ge 4$ (written out in detail for $m \ge 10$), taking all $4m$-subsets of a $(7m+1)$-element set that meet a fixed $4m$-subset in an odd number of vertices gives $f(4m,7) \ge 3m + 1$. In the same note they proved the upper bound
 \begin{equation}\label{eq:fkw-upper}
   f(k,7) \le \Bigl\lceil \frac{7k}{8}\Bigr\rceil \qquad (k \ge 8).
 \end{equation}
-Subsequent work by Kostochka~\cite{Ko02} and by Buci\'c, Kor\'andi, and Sudakov~\cite{BKS21} established sharp order-of-magnitude bounds for large $r$ (in particular $f(k,r) = \Theta(k r^{-1/2})$ as $r \to \infty$, with $f(k,r) \ge \lfloor k/(\sqrt{r}-1)\rfloor$ from complete hypergraphs~\cite[Theorem~5.7]{BKS21}), while leaving the asymptotic interval $[3/4, 7/8]$ at $r = 7$ and the limit existence question~(ii) open.
+Later, Kostochka~\cite{Ko02} and Buci\'c, Kor\'andi, and Sudakov~\cite{BKS21} studied the behavior of $f(k,r)$ for large $r$, showing in particular that $f(k,r) = \Theta(k r^{-1/2})$ as $r \to \infty$ (with $f(k,r) \ge \lfloor k/(\sqrt{r}-1)\rfloor$ via complete hypergraphs~\cite[Theorem~5.7]{BKS21}), while for $r = 7$ the asymptotic constant remains between $3/4$ and $7/8$.
 
-\subsection{Summary of Contributions}
-
-In this paper we prove new structural, extremal, and exact finite results on $f(k,r)$ and formalize all $25$ main theorems, corollaries, and certificate soundness lemmas in the Lean~4 kernel~\cite{MU21} without custom axioms or unverified computational reflection (with the finite witness verification for the necessity direction of Proposition~\ref{prop:complete-iff} and the limit squeeze of Corollary~\ref{cor:non-oscillation} derived analytically).
-
-\begin{enumerate}
-\item \textbf{Complete $(7,2)$-hypergraph classification and the $(4m+1)$-uniform family (Section~\ref{sec:complete}).}
-Let $K_n^{(k)} := \binom{[n]}{k}$ denote the complete $k$-uniform hypergraph on $n$ vertices, which satisfies $\tau(K_n^{(k)}) = n - k + 1$ for $1 \le k \le n$. Elementary double counting shows that $K_n^{(k)}$ satisfies property $(7,2)$ whenever $4n < 7k$ (Proposition~\ref{prop:four-seven-dc}), giving $f(k,7) \ge \lceil 3k/4\rceil$. We prove that at $k = 4m+1$, the complete family crosses the $4n = 7k$ threshold by one vertex: for every $m \ge 1$, $K_{7m+2}^{(4m+1)}$ ($4n = 7k+1$) satisfies property $(7,2)$ and has $\tau(K_{7m+2}^{(4m+1)}) = 3m+2$ (Theorem~\ref{thm:complete-4m1}). Thus
+Our starting point in Section~\ref{sec:complete} is to ask what happens to complete $k$-uniform hypergraphs $K_n^{(k)}$ in the other congruence classes of $k \bmod 4$. Double counting shows that $K_n^{(k)}$ has property $(7,2)$ whenever $4n < 7k$ (Proposition~\ref{prop:four-seven-dc}), giving $f(k,7) \ge \lceil 3k/4\rceil$ for all $k \ge 1$. When $k = 4m + 1$, however, one can go one vertex past $4n = 7k$: we prove in Theorem~\ref{thm:complete-4m1} that $K_{7m+2}^{(4m+1)}$ (where $4n = 7k + 1$) has property $(7,2)$ for every $m \ge 1$, so that
 \[
-  f(4m+1,7) \ge 3m + 2 = \Bigl\lfloor \frac{3}{4}(4m+1)\Bigr\rfloor + 2 \qquad (m \ge 1),
+  f(4m+1,7) \ge 3m + 2 = \Bigl\lfloor \frac{3}{4}(4m+1)\Bigr\rfloor + 2 \qquad (m \ge 1)
 \]
-achieved purely by complete uniform hypergraphs without parity restrictions. We complement this with Fano-blow-up witnesses showing that no complete hypergraph exceeds $\lceil 3k/4\rceil$ when $k \equiv 0,2,3 \pmod 4$ or $3m+2$ when $k = 4m+1$ (Proposition~\ref{prop:complete-iff}).
+is achieved directly by a complete hypergraph without parity constraints. Proposition~\ref{prop:complete-iff} completes the characterization by showing that $K_n^{(k)}$ has property $(7,2)$ if and only if $4n < 7k$ or $(k,n) = (4m+1, 7m+2)$ ($m \ge 0$).
 
-\item \textbf{Explicit four-candidate global transversals, repaired $\lceil 7k/8\rceil$ proof, and new exact values (Section~\ref{sec:upper}).}
-For any $(7,2)$-hypergraph $\mathcal{F}$ and any three edges $A_1, A_2, A_3 \in \mathcal{F}$ with $A_1 \cap A_2 \cap A_3 = \emptyset$, we prove that partitioning $A_2 \setminus A_1$, $A_3 \setminus A_2$, and $A_1 \setminus A_3$ into balanced halves produces four explicit candidate sets of size at most
-\[
-  \Bigl\lfloor \frac{3k - |A_1 \cap A_2| - |A_1 \cap A_3| - |A_2 \cap A_3| + 2}{2}\Bigr\rfloor,
-\]
-at least one of which is a \emph{global} transversal of $\mathcal{F}$ (Theorem~\ref{thm:four-cover}). During formalization of the $\lceil 7k/8\rceil$ upper bound~\eqref{eq:fkw-upper} of~\cite{FKW99}, the Lean~4 kernel uncovered three genuine boundary gaps in the published proof (an omitted odd-$s$ boundary $|A_1 \cap A_2| = 4q + \lceil s/2\rceil$ in Case~2, an omitted small-intersection subcase in Case~4, and an underflow $|B_2| = 7q - a_{12} = -1$ together with a misapplied upper bound on $a_{12}$ at $(q,s,x,a_{12}) = (1,6,0,8)$, i.e., $k = 14$). Theorem~\ref{thm:seven-eighths} gives a self-contained, fully formalized proof of~\eqref{eq:fkw-upper} valid for all $k \ge 8$ over arbitrary (possibly infinite) vertex sets. Combining Theorem~\ref{thm:complete-4m1} with $f(k,7) \le k$ and Theorem~\ref{thm:seven-eighths} yields the new exact values
-\[
-  f(5,7) = 5, \qquad f(9,7) = 8,
-\]
-alongside $f(1,r) = 2$, $f(2,7) = 2$, $f(3,7) = 3$, and the boundary value $f(2,5) = 3$ clarifying the domain $k \ge 3$ in~\eqref{eq:efkt-known}.
+In Section~\ref{sec:upper} we study upper bounds on $f(k,7)$. We first observe (Theorem~\ref{thm:four-cover}) that if $A_1, A_2, A_3 \in \mathcal{F}$ satisfy $A_1 \cap A_2 \cap A_3 = \emptyset$ in a $(7,2)$-hypergraph $\mathcal{F}$, then partitioning each of $A_2 \setminus A_1$, $A_3 \setminus A_2$, and $A_1 \setminus A_3$ into two halves yields four explicit candidate sets of size at most $\lfloor (3k - |A_1 \cap A_2| - |A_2 \cap A_3| - |A_1 \cap A_3| + 2)/2\rfloor$, at least one of which is a transversal of the whole family $\mathcal{F}$. We next revisit the proof of~\eqref{eq:fkw-upper} in~\cite{FKW99}. While formalizing that case analysis, we noticed three boundary cases that need slight adjustments (when $s = k \bmod 8$ is odd and $|A_1 \cap A_2| = 4q + \lceil s/2\rceil$; when both intersections in Case~4 are small; and when $k = 14$ and $|A_1 \cap A_2| = 8$, where $7q - |A_1 \cap A_2| = -1$). Theorem~\ref{thm:seven-eighths} gives a complete proof of~\eqref{eq:fkw-upper} for all $k \ge 8$. Combining Theorem~\ref{thm:complete-4m1} with $f(k,7) \le k$ ($k \ge 2$, Proposition~\ref{prop:self-bound}) and Theorem~\ref{thm:seven-eighths} determines the new exact values $f(5,7) = 5$ and $f(9,7) = 8$, alongside $f(1,r) = 2$, $f(2,7) = 2$, $f(3,7) = 3$, and $f(2,5) = 3$ (Section~\ref{sec:prelim}).
 
-\item \textbf{Monotonicity in $k$, non-oscillation, blow-up counterexamples, and parity-code barriers (Section~\ref{sec:mono}).}
-We prove $f(k,r) \le f(k+1,r)$ for all $k \ge 0$ and $r \ge 3$ (and monotonicity of the general function $f(k,r,t)$ in $k$ for all $r,t$; Theorem~\ref{thm:monotonicity}). Consequently, every arithmetic progression $dm + j$ ($0 \le j < d$) shares the exact same asymptotic $\liminf$ and $\limsup$ of $f(k,r)/k$ (Corollary~\ref{cor:non-oscillation}). On the other hand, our exact values $f(5,7) = 5$ and $f(9,7) = 8$ yield strict violations of exact super-multiplicativity,
-\[
-  f(40,7) \le 35 < 40 = 8 f(5,7), \qquad f(72,7) \le 63 < 64 = 8 f(9,7)
-\]
-(Corollary~\ref{cor:supermult-cex}), proving that no black-box blow-up can map arbitrary $k_0$-uniform $(7,2)$-hypergraphs to $(mk_0)$-uniform $(7,2)$-hypergraphs without losing an additive constant before scaling. Finally, we formalize the odd-support global transversal lemma for $\mathbb{F}_2^d$ affine parity hypergraphs (Proposition~\ref{prop:parity-barrier}) and show via Fano simplex-code orthogonality why $d$ binary parity constraints yield at most $\tau = \frac{3}{4}k + O(d)$.
-\end{enumerate}
+In Section~\ref{sec:mono} we turn to question~(ii) and parity constructions. Theorem~\ref{thm:monotonicity} establishes $f(k,r) \le f(k+1,r)$ for all $k \ge 0$ and $r \ge 3$, which implies that $f(dm+j, r)/(dm+j)$ has the same limit inferior and limit superior as $f(k,r)/k$ for every modulus $d \ge 1$ and residue $0 \le j < d$ (Corollary~\ref{cor:non-oscillation}). On the other hand, $f(40,7) \le 35 < 8 f(5,7)$ and $f(72,7) \le 63 < 8 f(9,7)$ (Corollary~\ref{cor:supermult-cex}), so $f(\cdot,7)$ is not super-multiplicative and no black-box vertex blow-up can scale general $(7,2)$-hypergraphs without an additive loss. We also record a simple transversal bound for $\mathbb{F}_2^d$ affine parity subhypergraphs (Proposition~\ref{prop:parity-barrier}) and explain why $d$ linear parity conditions over $\mathbb{F}_2$ give at most $\tau = \frac{3}{4}k + O(d)$. Finally, Section~\ref{sec:lean} describes our Lean~4 formalization~\cite{MU21}, which verifies all $25$ main theorems, corollaries, and certificate soundness lemmas from standard axioms (with the finite witness verification in the necessity half of Proposition~\ref{prop:complete-iff} and the limit squeeze of Corollary~\ref{cor:non-oscillation} deduced analytically).
 
-\section{Preliminaries and Boundary Values}\label{sec:prelim}
+\section{Preliminaries and small uniformities}\label{sec:prelim}
 
-To align seamlessly with the \emph{Formal Conjectures} specification~\cite{FC26}, we allow the ambient vertex type $V$ and the edge set $\mathcal{F} \subseteq \binom{V}{k}$ (viewed as a set of $k$-element finite subsets of $V$) to be arbitrary, possibly infinite.
+Following the formulation in~\cite{FC26}, we allow the vertex type $V$ and the edge set $\mathcal{F}$ (consisting of $k$-element finite subsets of $V$) to be arbitrary, possibly infinite.
 
-\begin{definition}[Valid bounds and $f(k,r,t)$]\label{def:valid-bound}
-For $k, r, t, b \in \mathbb{N}$, we say that $b$ is a \emph{valid $(k,r,t)$-transversal bound}, written $\mathrm{IsValidBound}(k,r,t,b)$, if for every type $V$ and every set $\mathcal{F}$ of $k$-element finite subsets of $V$ such that every finite subfamily $\mathcal{E} \subseteq \mathcal{F}$ with $|\mathcal{E}| \le r$ has a transversal of size at most $t$, there exists a finite set $S \subseteq V$ with $|S| \le b$ intersecting every $e \in \mathcal{F}$. We define
+\begin{definition}\label{def:valid-bound}
+For $k, r, t, b \in \mathbb{N}$, we write $\mathrm{IsValidBound}(k,r,t,b)$ if for every set $V$ and every family $\mathcal{F}$ of $k$-element subsets of $V$ with property $(r,t)$, there exists a finite set $S \subseteq V$ with $|S| \le b$ meeting every $e \in \mathcal{F}$. Set
 \[
   \widehat{f}(k,r,t) := \inf\bigl\{b \in \mathbb{N} : \mathrm{IsValidBound}(k,r,t,b)\bigr\} \in \mathbb{N} \cup \{\infty\},
 \]
-and for $t = 2$ we set $f(k,r) := \mathrm{toNat}(\widehat{f}(k,r,2))$, where $\mathrm{toNat}(\infty) = 0$.
+and define $f(k,r) := \mathrm{toNat}(\widehat{f}(k,r,2))$, with $\mathrm{toNat}(\infty) = 0$.
 \end{definition}
 
-\begin{remark}[Equivalence between arbitrary and finite hypergraphs]
-Whenever $r \ge 3$, no three edges of a $(r,2)$-hypergraph $\mathcal{F}$ can be pairwise disjoint; picking a maximal collection of $\le 2$ pairwise disjoint edges shows $\mathrm{IsValidBound}(k,r,2,2k)$, so $\widehat{f}(k,r,2) \le 2k < \infty$. Moreover, for any fixed finite $b$, the space of subsets of $V$ of size at most $b$ is closed in the compact product topology $\{0,1\}^V$, and each finite edge $e \in \mathcal{F}$ imposes a clopen hitting constraint; by Tychonoff compactness, $\mathcal{F}$ admits a transversal of size at most $b$ if and only if every finite subfamily of $\mathcal{F}$ does. Hence Definition~\ref{def:valid-bound} coincides identically with the finite-hypergraph definition in~\cite{EFKT92,FKW99}. Note also that at $k = 0$, the empty edge $\emptyset$ admits no transversal, so only $\mathcal{F} = \emptyset$ satisfies property $(r,2)$ and $f(0,r) = 0$.
+\begin{remark}
+When $r \ge 3$, no three edges of a $(r,2)$-hypergraph can be pairwise disjoint, so taking the union of at most two maximal pairwise disjoint edges gives $\mathrm{IsValidBound}(k,r,2,2k)$ and $\widehat{f}(k,r,2) \le 2k < \infty$. Moreover, for any fixed finite $b$, the family of subsets of $V$ of size at most $b$ is closed in the compact product space $\{0,1\}^V$, and each finite edge $e \in \mathcal{F}$ defines a clopen hitting condition. By Tychonoff's theorem, $\mathcal{F}$ has a transversal of size at most $b$ if and only if every finite subfamily of $\mathcal{F}$ does, so Definition~\ref{def:valid-bound} agrees with the finite-hypergraph definition in~\cite{EFKT92,FKW99}. At $k = 0$, the empty set admits no transversal, so only $\mathcal{F} = \emptyset$ has property $(r,2)$ and $f(0,r) = 0$.
 \end{remark}
 
-We record the elementary upper bound and small-$k$ boundary values, including $f(2,5) = 3$.
+The next proposition collects the elementary $2k$ bound and exact values for small $k$, including the boundary case $k = 2, r = 5$ where $\lfloor 5k/4\rfloor = 2$ does not yet apply.
 
-\begin{proposition}[Elementary bounds and boundary values]\label{prop:boundary}
+\begin{proposition}\label{prop:boundary}
 Let $r \ge 3$.
 \begin{enumerate}[label=(\alph*)]
-\item For every $k \ge 0$, $\mathrm{IsValidBound}(k,r,2,2k)$ and hence $f(k,r) \le 2k$.
-\item $f(1,r) = 2$ for every $r \ge 3$.
-\item Let $K_{k+2}^{(k)} = \binom{[k+2]}{k}$. Whenever $r < \binom{k+2}{2}$, $K_{k+2}^{(k)}$ satisfies property $(r,2)$ and $\tau(K_{k+2}^{(k)}) = 3$. In particular, for $k = 2$ we have $\binom{4}{2} = 6$, so $f(2,5) = 3$ whereas $f(2,7) = 2$ and $f(3,7) = 3$.
+\item For every $k \ge 0$, $\mathrm{IsValidBound}(k,r,2,2k)$ holds, and hence $f(k,r) \le 2k$.
+\item $f(1,r) = 2$.
+\item Whenever $k \ge 1$ and $r < \binom{k+2}{2}$, the complete hypergraph $K_{k+2}^{(k)}$ has property $(r,2)$ and $\tau(K_{k+2}^{(k)}) = 3$. In particular, $f(2,5) = 3$, whereas $f(2,7) = 2$ and $f(3,7) = 3$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Part~(a) holds because any $(r,2)$-hypergraph contains at most two pairwise disjoint edges; the union of a maximal pairwise disjoint collection of $\le 2$ edges has size at most $2k$ and meets every edge. For~(b), $f(1,r) \le 2$ by~(a), while two disjoint singletons $\{\{0\},\{1\}\}$ satisfy property $(r,2)$ and require a transversal of size $2$.
+Part~(a) follows from the fact that at most two edges in a $(r,2)$-hypergraph are pairwise disjoint. For~(b), $f(1,r) \le 2$ by~(a), and the two disjoint singletons $\{\{0\},\{1\}\}$ have property $(r,2)$ and transversal number $2$.
 
-For~(c), every edge $e \in K_{k+2}^{(k)}$ misses a unique $2$-element subset $[k+2] \setminus e \in \binom{[k+2]}{2}$. Any subfamily $\mathcal{E} \subseteq K_{k+2}^{(k)}$ of size $|\mathcal{E}| \le r < \binom{k+2}{2}$ fails to miss at least one pair $\{u,v\} \in \binom{[k+2]}{2}$, and $\{u,v\}$ is then a $2$-element transversal of $\mathcal{E}$ (a special case of Bollob\'as's set-pair inequality~\cite{Bo65}). Meanwhile $\tau(K_{k+2}^{(k)}) = (k+2) - k + 1 = 3$. At $k = 2$ and $r = 5 < 6 = \binom{4}{2}$, this gives $f(2,5) \ge 3$. Conversely, if a $2$-uniform $(5,2)$-graph $G$ has $\tau(G) > 3$, pick an edge $A_1 \in G$, an edge $A_2 \in G$ disjoint from $A_1$, split $A_2 = \{y_0,y_1\}$, and pick $A_3$ avoiding $A_1 \cup \{y_0\}$ and $A_4$ avoiding $A_1 \cup \{y_1\}$; any $2$-transversal of $\{A_1,A_2,A_3,A_4\}$ must pick one vertex in $A_1$ and some $y_j \in A_2$, missing $A_{3+j}$, a contradiction. Thus $f(2,5) = 3$ (showing that $k \ge 3$ is indispensable in $f(k,5) = \lfloor 5k/4\rfloor$). Finally, $f(2,7) \le 2$ and $f(3,7) \le 3$ follow from Proposition~\ref{prop:self-bound} below, matched from below by two disjoint $2$-edges ($f(2,7) \ge 2$) and by $K_5^{(3)}$ since $7 < 10 = \binom{5}{2}$ ($f(3,7) \ge 3$).
+For~(c), each edge $e \in K_{k+2}^{(k)}$ misses a single pair $[k+2] \setminus e \in \binom{[k+2]}{2}$. Any subfamily $\mathcal{E} \subseteq K_{k+2}^{(k)}$ of size $|\mathcal{E}| \le r < \binom{k+2}{2}$ omits at least one missed pair $\{u,v\} \in \binom{[k+2]}{2}$, and $\{u,v\}$ then meets every edge of $\mathcal{E}$ (compare Bollob\'as~\cite{Bo65}). Since $\tau(K_{k+2}^{(k)}) = 3$, setting $k = 2$ and $r = 5 < 6 = \binom{4}{2}$ gives $f(2,5) \ge 3$. Conversely, if a $2$-uniform graph $G$ with property $(5,2)$ had $\tau(G) > 3$, we could choose an edge $A_1 \in G$, an edge $A_2 = \{y_0,y_1\} \in G$ disjoint from $A_1$, an edge $A_3$ disjoint from $A_1 \cup \{y_0\}$, and an edge $A_4$ disjoint from $A_1 \cup \{y_1\}$; any $2$-transversal of $\{A_1,A_2,A_3,A_4\}$ must take one vertex from $A_1$ and some $y_j \in A_2$, missing $A_{3+j}$, a contradiction. Thus $f(2,5) = 3$. Finally, $f(2,7) \le 2$ and $f(3,7) \le 3$ follow from Proposition~\ref{prop:self-bound} below, with matching lower bounds from two disjoint $2$-edges and from $K_5^{(3)}$ (since $7 < 10 = \binom{5}{2}$).
 \end{proof}
 
-\section{Complete $(7,2)$-Hypergraphs and the $k = 4m + 1$ Extremal Family}\label{sec:complete}
+\section{Complete hypergraphs with property $(7,2)$}\label{sec:complete}
 
-Let $1 \le k \le n$. A collection of edges $A_0, \dots, A_6 \in K_n^{(k)}$ admits a transversal of size at most $2$ if and only if there exist vertices $u,v \in [n]$ (not necessarily distinct) whose \emph{miss-sets}
+Let $1 \le k \le n$. Seven edges $A_0, \dots, A_6 \in K_n^{(k)}$ admit a transversal of size at most $2$ if and only if there exist vertices $u,v \in [n]$ (not necessarily distinct) whose miss-sets
 \[
   M(v) := \bigl\{i \in \{0,1,2,3,4,5,6\} : v \notin A_i\bigr\} \qquad (v \in [n])
 \]
-are disjoint ($M(u) \cap M(v) = \emptyset$). Thus $K_n^{(k)}$ fails property $(7,2)$ if and only if there exist seven $k$-subsets $A_0, \dots, A_6 \subseteq [n]$ (allowing repetitions when nonempty) whose miss-sets $\{M(v) : v \in [n]\}$ form a pairwise intersecting multiset of subsets of $[7] := \{0,\dots,6\}$ with uniform column degrees
+are disjoint. Equivalently, $K_n^{(k)}$ fails property $(7,2)$ if and only if there exist $k$-subsets $A_0, \dots, A_6 \subseteq [n]$ whose miss-sets $\{M(v) : v \in [n]\}$ form a pairwise intersecting multiset of subsets of $[7] := \{0,\dots,6\}$ satisfying
 \begin{equation}\label{eq:col-deg}
   \bigl|\{v \in [n] : i \in M(v)\}\bigr| = |[n] \setminus A_i| = n - k \qquad (0 \le i \le 6).
 \end{equation}
 
-\subsection{The Double-Counting Threshold $4n < 7k$}
-
-\begin{proposition}[Double-counting threshold for $K_n^{(k)}$]\label{prop:four-seven-dc}
-Whenever $1 \le k \le n$ and $4n < 7k$, the complete hypergraph $K_n^{(k)}$ satisfies property $(7,2)$. Setting $n = \lfloor (7k-1)/4\rfloor$ yields
+\begin{proposition}\label{prop:four-seven-dc}
+If $1 \le k \le n$ and $4n < 7k$, then $K_n^{(k)}$ has property $(7,2)$. Setting $n = \lfloor (7k-1)/4\rfloor$ gives
 \[
   f(k,7) \ge \Bigl\lceil \frac{3k}{4}\Bigr\rceil = \Bigl\lfloor \frac{3k+3}{4}\Bigr\rfloor \qquad (k \ge 1).
 \]
 \end{proposition}
 
 \begin{proof}
-Suppose for contradiction that some nonempty subfamily $\mathcal{E} \subseteq K_n^{(k)}$ with $|\mathcal{E}| \le 7$ admits no $2$-transversal, and list its members (repeating an edge if $|\mathcal{E}| < 7$) as $A_0, \dots, A_6 \in K_n^{(k)}$. Then $M(u) \cap M(v) \neq \emptyset$ for all $u,v \in [n]$. Notice that $4n < 7k < 8k$ implies $n < 2k$, hence $2(n-k) < n$. If $|M(v)| \le 2$ for some $v \in [n]$, choose $i_1, i_2 \in [7]$ with $M(v) \subseteq \{i_1,i_2\}$; by~\eqref{eq:col-deg}, the set of vertices $u \in [n]$ meeting $M(v)$ has cardinality at most $(n-k) + (n-k) = 2(n-k) < n$, so there exists $u \in [n]$ with $M(v) \cap M(u) = \emptyset$, a contradiction. Therefore $|M(v)| \ge 3$ for every $v \in [n]$. Summing over $v \in [n]$ and double counting via~\eqref{eq:col-deg} gives
+Suppose that some nonempty subfamily $\mathcal{E} \subseteq K_n^{(k)}$ with $|\mathcal{E}| \le 7$ has no $2$-transversal, and list its edges (repeating an edge if $|\mathcal{E}| < 7$) as $A_0, \dots, A_6 \in K_n^{(k)}$. Then $M(u) \cap M(v) \neq \emptyset$ for all $u,v \in [n]$. Note that $4n < 7k < 8k$ gives $n < 2k$, so $2(n-k) < n$. If $|M(v)| \le 2$ for some $v \in [n]$, pick $i_1, i_2 \in [7]$ with $M(v) \subseteq \{i_1,i_2\}$; by~\eqref{eq:col-deg}, at most $2(n-k) < n$ vertices $u \in [n]$ meet $\{i_1,i_2\}$, leaving a vertex $u$ disjoint from $M(v)$, a contradiction. Hence $|M(v)| \ge 3$ for every $v \in [n]$, and double counting incidences via~\eqref{eq:col-deg} yields
 \[
-  3n \le \sum_{v \in [n]} |M(v)| = \sum_{i=0}^6 (n - k) = 7(n - k),
+  3n \le \sum_{v \in [n]} |M(v)| = 7(n - k),
 \]
-which rearranges to $7k \le 4n$, contradicting $4n < 7k$. Taking $n = \lfloor (7k-1)/4\rfloor$ satisfies $k \le n$ and $4n \le 7k - 1 < 7k$, so $\tau(K_n^{(k)}) = n - k + 1 = \lfloor (3k+3)/4\rfloor = \lceil 3k/4\rceil \le f(k,7)$.
+contradicting $4n < 7k$. Taking $n = \lfloor (7k-1)/4\rfloor$ satisfies $k \le n$ and $4n < 7k$, whence $f(k,7) \ge n - k + 1 = \lceil 3k/4\rceil$.
 \end{proof}
 
-\subsection{Crossing the $4n = 7k$ Barrier at $k = 4m + 1$}
+When $k = 4m + 1$ and $n = 7m + 2$, we have $4n = 7k + 1$, so the sum of $|M(v)| - 3$ equals $1$ rather than a negative integer. We now show that no pairwise intersecting family on $[7]$ can absorb this unit excess.
 
-At $k = 4m$, the inequality $4n < 7k$ is tight: for $n = 7m$, partitioning $[7m]$ into seven blocks $V_0, \dots, V_6$ of size $m$ and taking the complements of the seven lines of the Fano plane $\mathrm{PG}(2,2)$ produces seven $4m$-edges with no $2$-transversal. Remarkably, when $k = 4m + 1$, the complete hypergraph $K_{7m+2}^{(4m+1)}$ has $4n = 28m + 8 = 7k + 1 > 7k$, yet the unique degree-$4$ miss-set forced by the unit excess $7(n-k) - 3n = 1$ is incompatible with every intersecting triple system on $[7]$, including the Fano plane.
-
-\begin{theorem}[Complete $(7,2)$-hypergraph family for $k = 4m + 1$]\label{thm:complete-4m1}
-For every integer $m \ge 1$, the complete $(4m+1)$-uniform hypergraph $K_{7m+2}^{(4m+1)}$ on $7m + 2$ vertices satisfies property $(7,2)$ and has transversal number
+\begin{theorem}\label{thm:complete-4m1}
+For every integer $m \ge 1$, the complete hypergraph $K_{7m+2}^{(4m+1)}$ has property $(7,2)$ and $\tau(K_{7m+2}^{(4m+1)}) = 3m + 2$. In particular,
 \[
-  \tau\bigl(K_{7m+2}^{(4m+1)}\bigr) = 3m + 2.
-\]
-Consequently, for every $m \ge 1$,
-\[
-  f(4m+1, 7) \ge 3m + 2 = \Bigl\lfloor \frac{3}{4}(4m+1)\Bigr\rfloor + 2.
+  f(4m+1, 7) \ge 3m + 2 = \Bigl\lfloor \frac{3}{4}(4m+1)\Bigr\rfloor + 2 \qquad (m \ge 1).
 \]
 \end{theorem}
 
 \begin{proof}
-Fix $m \ge 1$, set $n = 7m + 2$ and $k = 4m + 1$, and suppose for contradiction that $A_0, \dots, A_6 \in K_{7m+2}^{(4m+1)}$ admit no $2$-element transversal. Each column degree in~\eqref{eq:col-deg} equals $n - k = 3m + 1$. Since $2(3m+1) = 6m + 2 < 7m + 2$ for $m \ge 1$, the union bound argument of Proposition~\ref{prop:four-seven-dc} again forces $|M(v)| \ge 3$ for every $v \in [7m+2]$. Double counting total incidences gives
+Fix $m \ge 1$, let $n = 7m + 2$ and $k = 4m + 1$, and suppose for contradiction that $A_0, \dots, A_6 \in K_{7m+2}^{(4m+1)}$ have no $2$-transversal. Each column count in~\eqref{eq:col-deg} equals $n - k = 3m + 1$. Since $2(3m+1) = 6m + 2 < 7m + 2$, the argument of Proposition~\ref{prop:four-seven-dc} gives $|M(v)| \ge 3$ for every $v \in [7m+2]$. Summing $|M(v)| - 3$ over $v \in [7m+2]$ gives
 \[
   \sum_{v \in [7m+2]} \bigl(|M(v)| - 3\bigr) = 7(3m + 1) - 3(7m + 2) = 1.
 \]
-Because $|M(v)| - 3 \ge 0$ for every $v$, there exists a unique vertex $v_0 \in [7m+2]$ with $|M(v_0)| = 4$, while $|M(v)| = 3$ for all $7m + 1$ remaining vertices $v \neq v_0$. Relabeling the seven edges by a permutation of $[7]$, we may assume $Q := M(v_0) = \{0,1,2,3\}$ and set $L := [7] \setminus Q = \{4,5,6\}$. Let $\mathcal{T}$ denote the multiset of $7m + 1$ triples $\{M(v) : v \neq v_0\}$. Pairwise intersection of all miss-sets requires:
-\begin{enumerate}[label=(\arabic*)]
-\item $T \cap Q \neq \emptyset$ for every $T \in \mathcal{T}$ (so $L = \{4,5,6\} \notin \mathcal{T}$), and
-\item $T \cap T' \neq \emptyset$ for all $T, T' \in \mathcal{T}$,
-\end{enumerate}
-while subtracting $M(v_0) = Q$ from~\eqref{eq:col-deg} yields the residual column degrees
+Hence there is a unique vertex $v_0 \in [7m+2]$ with $|M(v_0)| = 4$, and $|M(v)| = 3$ for all $7m + 1$ vertices $v \neq v_0$. Permuting the indices $0,\dots,6$ if necessary, we may assume $Q := M(v_0) = \{0,1,2,3\}$ and put $L := [7] \setminus Q = \{4,5,6\}$. Let $\mathcal{T}$ be the multiset of $7m + 1$ triples $\{M(v) : v \neq v_0\}$. Pairwise intersection of all miss-sets requires that $T \cap Q \neq \emptyset$ for every $T \in \mathcal{T}$ (so $L \notin \mathcal{T}$) and $T \cap T' \neq \emptyset$ for all $T, T' \in \mathcal{T}$, while subtracting $M(v_0) = Q$ from~\eqref{eq:col-deg} leaves
 \begin{equation}\label{eq:res-deg}
   \deg_{\mathcal{T}}(q) = 3m \quad (q \in Q = \{0,1,2,3\}), \qquad
   \deg_{\mathcal{T}}(\ell) = 3m + 1 \quad (\ell \in L = \{4,5,6\}).
 \end{equation}
 
-By Zorn's lemma (finite maximality), the support of $\mathcal{T}$ is contained in some maximal pairwise intersecting family $\mathcal{M}$ among the $\binom{7}{3} - 1 = 34$ triples on $[7]$ meeting $Q$. Exhaustive enumeration yields $4{,}817$ such maximal intersecting families, which split into two classes:
-\begin{enumerate}[label=\textbf{Class \arabic*}:, leftmargin=*]
-\item \emph{The $24$ Fano planes not containing $L = \{4,5,6\}$ as a line.} Because $|\mathrm{GL}_3(\mathbb{F}_2)| = 168$, there are $5040 / 168 = 30$ Fano planes $\mathrm{PG}(2,2)$ on $[7]$, of which $6$ contain $L$ as a line and $24$ do not. Let $\mathcal{P}$ be any of these $24$ Fano planes. Since $L$ is a non-collinear $3$-set in $\mathcal{P}$, the three pairs of $L$ span three distinct lines of $\mathcal{P}$ ($|T \cap L| = 2$), and each of the three points of $L$ lies on $3 - 2 = 1$ further line of $\mathcal{P}$ ($|T \cap L| = 1$). This accounts for six of the seven lines of $\mathcal{P}$, so the unique seventh line $L^* \in \mathcal{P}$ is disjoint from $L$ and hence satisfies $L^* \subseteq Q$. Let $\{q^*\} := Q \setminus L^*$, so that $\{q^*\} \cup L = [7] \setminus L^*$ is the complement of the Fano line $L^*$. In $\mathrm{PG}(2,2)$, $L^*$ meets every other line $T \neq L^*$ in exactly $1$ point, so $\{q^*\} \cup L$ intersects all seven lines $T \in \mathcal{P}$ in an even number of elements ($0$ for $T = L^*$, and $3 - 1 = 2$ for each of the six lines $T \neq L^*$). Consequently, $\sum_{T \in \mathcal{T}} |T \cap (\{q^*\} \cup L)|$ must be even; yet double counting via~\eqref{eq:res-deg} gives
+The support of $\mathcal{T}$ is a pairwise intersecting family among the $\binom{7}{3} - 1 = 34$ triples on $[7]$ meeting $Q$, so it is contained in at least one maximal pairwise intersecting family among these $34$ triples. Direct enumeration gives $4{,}817$ maximal pairwise intersecting families, which fall into two cases:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Fano planes not containing $L$.} Since $|\mathrm{GL}_3(\mathbb{F}_2)| = 168$, there are $5040 / 168 = 30$ Fano planes $\mathrm{PG}(2,2)$ on $[7]$, of which $6$ contain $L$ as a line and $24$ do not. Let $\mathcal{P}$ be any of these $24$ Fano planes. Because $L$ is a non-collinear triple in $\mathcal{P}$, the three pairs in $L$ span three distinct lines of $\mathcal{P}$ ($|T \cap L| = 2$), and each of the three points of $L$ lies on $3 - 2 = 1$ further line ($|T \cap L| = 1$). The remaining seventh line $L^* \in \mathcal{P}$ is therefore disjoint from $L$, so $L^* \subseteq Q$. Write $\{q^*\} := Q \setminus L^*$; then $\{q^*\} \cup L = [7] \setminus L^*$ is the complement of the line $L^*$. Since $L^*$ meets every other line of $\mathcal{P}$ in $1$ point, $\{q^*\} \cup L$ intersects all seven lines $T \in \mathcal{P}$ in an even number of points ($0$ for $T = L^*$, and $2$ for each of the six lines $T \neq L^*$). Thus $\sum_{T \in \mathcal{T}} |T \cap (\{q^*\} \cup L)|$ must be even, contradicting~\eqref{eq:res-deg}:
 \[
-  \sum_{T \in \mathcal{T}} \bigl|T \cap (\{q^*\} \cup L)\bigr| = \deg_{\mathcal{T}}(q^*) + \sum_{\ell \in L} \deg_{\mathcal{T}}(\ell) = 3m + 3(3m + 1) = 12m + 3 \equiv 1 \pmod 2,
+  \sum_{T \in \mathcal{T}} \bigl|T \cap (\{q^*\} \cup L)\bigr| = \deg_{\mathcal{T}}(q^*) + \sum_{\ell \in L} \deg_{\mathcal{T}}(\ell) = 3m + 3(3m + 1) = 12m + 3 \equiv 1 \pmod 2.
 \]
-a contradiction for every $m \ge 1$.
-
-\item \emph{The $4{,}793$ non-Fano maximal intersecting families.} Each of the remaining $4{,}793$ maximal intersecting families admits an explicit integer Farkas dual vector $\lambda = (\lambda_0, \lambda_1, \dots, \lambda_7) \in \mathbb{Z}^8$ such that every triple $T$ in the family satisfies $\lambda_0 + \sum_{i \in T} \lambda_{1+i} \ge 0$, whereas the target linear functional
+\item \emph{The remaining $4{,}793$ maximal intersecting families.} Each non-Fano maximal intersecting family admits an integer vector $\lambda = (\lambda_0, \lambda_1, \dots, \lambda_7) \in \mathbb{Z}^8$ such that $\lambda_0 + \sum_{i \in T} \lambda_{1+i} \ge 0$ for every triple $T$ in the family, while
 \[
   \lambda_0(7m + 1) + \sum_{q \in Q} \lambda_{1+q}(3m) + \sum_{\ell \in L} \lambda_{1+\ell}(3m + 1)
-  = m\Bigl(7\lambda_0 + 3\sum_{i=0}^6 \lambda_{1+i}\Bigr) + \Bigl(\lambda_0 + \sum_{\ell \in L} \lambda_{1+\ell}\Bigr)
+  = m\Bigl(7\lambda_0 + 3\sum_{i=0}^6 \lambda_{1+i}\Bigr) + \Bigl(\lambda_0 + \sum_{\ell \in L} \lambda_{1+\ell}\Bigr) < 0
 \]
-has non-positive slope and strictly negative value at every integer $m \ge 1$, contradicting non-negativity of edge multiplicities in $\mathcal{T}$.
+for every integer $m \ge 1$ (non-positive coefficient of $m$ and negative value at $m = 1$). By Farkas's lemma, no non-negative edge multiplicities can satisfy~\eqref{eq:res-deg}.
 \end{enumerate}
-In \texttt{Erdos644/RefuteCert.lean}, both classes are unified into a single $576$-node binary branching certificate \texttt{masterRefuteTree} over the $34$ triples meeting $Q$, whose soundness theorem \texttt{no\_intersecting\_triple\_weights} is verified directly by Lean~4 kernel definitional reduction (\texttt{rfl}) uniformly for all $m \ge 1$.
+Both cases are encoded in a single $576$-node binary decision tree over the $34$ triples meeting $Q$ and verified uniformly for all $m \ge 1$ (Section~\ref{sec:lean}).
 \end{proof}
 
-\begin{proposition}[Complete classification of $K_n^{(k)}$ with property $(7,2)$]\label{prop:complete-iff}
-Let $1 \le k \le n$. The complete hypergraph $K_n^{(k)}$ satisfies property $(7,2)$ if and only if either $4n < 7k$, or $k \equiv 1 \pmod 4$ and $4n = 7k + 1$ (that is, $k = 4m + 1$ and $n = 7m + 2$ for some $m \ge 0$).
+\begin{proposition}\label{prop:complete-iff}
+Let $1 \le k \le n$. The complete hypergraph $K_n^{(k)}$ has property $(7,2)$ if and only if either $4n < 7k$, or $k = 4m + 1$ and $n = 7m + 2$ for some integer $m \ge 0$.
 \end{proposition}
 
 \begin{proof}
-Sufficiency holds by Proposition~\ref{prop:four-seven-dc} when $4n < 7k$, by $K_2^{(1)} = \{\{0\},\{1\}\}$ when $(k,n) = (1,2)$, and by Theorem~\ref{thm:complete-4m1} when $(k,n) = (4m+1, 7m+2)$ with $m \ge 1$. For necessity, observe that if an intersecting multiset of $n_0$ subsets of $[7]$ has uniform column degree $n_0 - k$, then adjoining $n - n_0$ copies of the full set $[7]$ produces an intersecting multiset of $n$ subsets of $[7]$ with uniform column degree $n - k$. Thus failure of property $(7,2)$ for $K_{n_0}^{(k)}$ implies failure for $K_n^{(k)}$ for every $n \ge n_0$. Let $\mathcal{L} := \bigl\{\{0,1,3\},\, \{1,2,4\},\, \{2,3,5\},\, \{3,4,6\},\, \{4,5,0\},\, \{5,6,1\},\, \{6,0,2\}\bigr\}$ denote the seven lines of $\mathrm{PG}(2,2)$ on $[7]$, which pairwise intersect and have uniform column sum $3$. Every subset of $[7]$ containing at least one line in $\mathcal{L}$ automatically intersects every other such subset. We exhibit such multisets at the minimal failing threshold $n_0$ in each congruence class of $k \bmod 4$:
+Sufficiency follows from Proposition~\ref{prop:four-seven-dc} when $4n < 7k$, from $K_2^{(1)} = \{\{0\},\{1\}\}$ when $(k,n) = (1,2)$, and from Theorem~\ref{thm:complete-4m1} when $(k,n) = (4m+1, 7m+2)$ with $m \ge 1$. Conversely, if an intersecting multiset of $n_0$ subsets of $[7]$ has uniform column sum $n_0 - k$, then adjoining $n - n_0$ copies of $[7]$ yields an intersecting multiset of $n$ subsets of $[7]$ with uniform column sum $n - k$. It therefore suffices to exhibit such multisets at the minimal threshold $n_0$ in each residue class of $k \bmod 4$. Let
+\[
+  \mathcal{L} := \bigl\{\{0,1,3\},\, \{1,2,4\},\, \{2,3,5\},\, \{3,4,6\},\, \{4,5,0\},\, \{5,6,1\},\, \{6,0,2\}\bigr\}
+\]
+be the seven lines of $\mathrm{PG}(2,2)$ on $[7]$; any two subsets of $[7]$ that each contain a line of $\mathcal{L}$ necessarily intersect.
 \begin{enumerate}[label=(\arabic*)]
-\item $k = 4m$ ($m \ge 1$), $n_0 = 7m$ (column degree $3m$): take $m$ copies of each of the seven lines in $\mathcal{L}$.
-\item $k = 4m + 2$: at $m = 0$ ($k = 2, n_0 = 4$), the six edges of $K_4^{(2)}$ have $\tau(K_4^{(2)}) = 3 > 2$. For $m \ge 1$, $n_0 = 7m + 4$ (column degree $3m + 2$): take $m - 1$ copies of $\mathcal{L}$ together with the $11$-set multiset of uniform column sum $5$ consisting of two copies each of $\{0,1,3\}$, $\{6,0,2\}$, $\{1,2,4\}$, one copy each of $\{4,5,0\}$, $\{5,6,1\}$, $\{2,3,5\}$, and two copies of $\{3,4,5,6\} \supseteq \{3,4,6\}$.
-\item $k = 4m + 3$ ($m \ge 0$), $n_0 = 7m + 6$ (column degree $3m + 3$): take $m$ copies of $\mathcal{L}$ together with the $6$-set family of uniform column sum $3$ given by $\{0,1,3\}$, $\{1,2,3,4\} \supseteq \{1,2,4\}$, $\{2,3,4,5\} \supseteq \{2,3,5\}$, $\{0,4,5,6\} \supseteq \{4,5,0\}$, $\{5,6,1\}$, and $\{6,0,2\}$.
-\item $k = 4m + 1$ ($m \ge 0$), $n_0 = 7m + 3$ (column degree $3m + 2$): take $m$ copies of $\mathcal{L}$ together with the $3$-set family of uniform column sum $2$ given by $\{0,1,3,4,6\} \supseteq \{0,1,3\}$, $\{0,1,2,5,6\} \supseteq \{5,6,1\}$, and $\{2,3,4,5\} \supseteq \{2,3,5\}$.
+\item For $k = 4m$ ($m \ge 1$) and $n_0 = 7m$ (column sum $3m$), take $m$ copies of $\mathcal{L}$.
+\item For $k = 2$ and $n_0 = 4$, the six edges of $K_4^{(2)}$ satisfy $\tau(K_4^{(2)}) = 3 > 2$. For $k = 4m + 2$ ($m \ge 1$) and $n_0 = 7m + 4$ (column sum $3m + 2$), take $m - 1$ copies of $\mathcal{L}$ together with two copies each of $\{0,1,3\}$, $\{6,0,2\}$, $\{1,2,4\}$, one copy each of $\{4,5,0\}$, $\{5,6,1\}$, $\{2,3,5\}$, and two copies of $\{3,4,5,6\} \supseteq \{3,4,6\}$ ($11$ sets of uniform column sum $5$).
+\item For $k = 4m + 3$ ($m \ge 0$) and $n_0 = 7m + 6$ (column sum $3m + 3$), take $m$ copies of $\mathcal{L}$ together with $\{0,1,3\}$, $\{1,2,3,4\} \supseteq \{1,2,4\}$, $\{2,3,4,5\} \supseteq \{2,3,5\}$, $\{0,4,5,6\} \supseteq \{4,5,0\}$, $\{5,6,1\}$, and $\{6,0,2\}$ ($6$ sets of uniform column sum $3$).
+\item For $k = 4m + 1$ ($m \ge 0$) and $n_0 = 7m + 3$ (column sum $3m + 2$), take $m$ copies of $\mathcal{L}$ together with $\{0,1,3,4,6\} \supseteq \{0,1,3\}$, $\{0,1,2,5,6\} \supseteq \{5,6,1\}$, and $\{2,3,4,5\} \supseteq \{2,3,5\}$ ($3$ sets of uniform column sum $2$).
 \end{enumerate}
-In every case, each member of the multiset contains a line of $\mathcal{L}$ (hence all members pairwise intersect) and every coordinate $0,\dots,6$ has exact column sum $n_0 - k$, certifying that $K_n^{(k)}$ fails property $(7,2)$ for all $n \ge n_0$.
+In each case every set contains a member of $\mathcal{L}$ and every coordinate $0,\dots,6$ has column sum $n_0 - k$, so $K_n^{(k)}$ fails property $(7,2)$ for all $n \ge n_0$.
 \end{proof}
 
-\section{Explicit Four-Candidate Global Transversals and the Repaired $\lceil 7k/8\rceil$ Bound}\label{sec:upper}
+\section{Upper bounds and exact values}\label{sec:upper}
 
-\subsection{The Four-Candidate Complementary-Pair Cover Theorem}
+\subsection{A four-set transversal bound}
 
-In any $(7,2)$-hypergraph $\mathcal{F}$ that fails to have a small transversal, one frequently locates three edges $A_1, A_2, A_3 \in \mathcal{F}$ with empty triple intersection $A_1 \cap A_2 \cap A_3 = \emptyset$. Our next theorem isolates a purely structural local-to-global phenomenon: partitioning the three cyclic set differences $A_2 \setminus A_1$, $A_3 \setminus A_2$, and $A_1 \setminus A_3$ into arbitrary pairs of pieces automatically yields four candidate sets, at least one of which is a \emph{global} transversal of the entire hypergraph $\mathcal{F}$.
+When three edges of a $(7,2)$-hypergraph have empty triple intersection, covering their three cyclic set differences by pairs of subsets immediately produces four candidate sets, one of which hits the entire hypergraph.
 
-\begin{theorem}[Four-candidate global transversal theorem]\label{thm:four-cover}
-Let $\mathcal{F}$ be a hypergraph on $V$ with property $(7,2)$, and let $A_1, A_2, A_3 \in \mathcal{F}$ satisfy $A_1 \cap A_2 \cap A_3 = \emptyset$. Suppose finite sets $X_0, X_1, Y_0, Y_1, Z_0, Z_1 \subseteq V$ satisfy
+\begin{theorem}\label{thm:four-cover}
+Let $\mathcal{F}$ be a hypergraph on $V$ with property $(7,2)$, and let $A_1, A_2, A_3 \in \mathcal{F}$ satisfy $A_1 \cap A_2 \cap A_3 = \emptyset$. If finite sets $X_0, X_1, Y_0, Y_1, Z_0, Z_1 \subseteq V$ satisfy
 \[
   A_2 \setminus A_1 \subseteq X_0 \cup X_1, \qquad
   A_3 \setminus A_2 \subseteq Y_0 \cup Y_1, \qquad
-  A_1 \setminus A_3 \subseteq Z_0 \cup Z_1.
+  A_1 \setminus A_3 \subseteq Z_0 \cup Z_1,
 \]
-Define the four complementary-pair candidate sets
+then at least one of the four sets
 \[
   C_{000} := X_0 \cup Y_0 \cup Z_0, \quad
   C_{011} := X_0 \cup Y_1 \cup Z_1, \quad
   C_{101} := X_1 \cup Y_0 \cup Z_1, \quad
-  C_{110} := X_1 \cup Y_1 \cup Z_0.
+  C_{110} := X_1 \cup Y_1 \cup Z_0
 \]
-Then at least one of $C_{000}, C_{011}, C_{101}, C_{110}$ intersects every edge of $\mathcal{F}$. In particular, if $\mathcal{F}$ is $k$-uniform, choosing balanced splits of $g_1 := |A_2 \setminus A_1| = k - |A_1 \cap A_2|$, $g_2 := |A_3 \setminus A_2| = k - |A_2 \cap A_3|$, and $g_3 := |A_1 \setminus A_3| = k - |A_1 \cap A_3|$ yields a global transversal of $\mathcal{F}$ of cardinality at most
+is a transversal of $\mathcal{F}$. In particular, if $\mathcal{F}$ is $k$-uniform and we set $g_1 := |A_2 \setminus A_1| = k - |A_1 \cap A_2|$, $g_2 := |A_3 \setminus A_2| = k - |A_2 \cap A_3|$, and $g_3 := |A_1 \setminus A_3| = k - |A_1 \cap A_3|$, then $\mathcal{F}$ has a transversal of size at most
 \begin{equation}\label{eq:four-cover-bound}
 \begin{aligned}
   \max\Bigl\{&\Bigl\lfloor \frac{g_1}{2}\Bigr\rfloor + \Bigl\lceil \frac{g_2}{2}\Bigr\rceil + \Bigl\lceil \frac{g_3}{2}\Bigr\rceil,\;
@@ -259,31 +224,27 @@ Then at least one of $C_{000}, C_{011}, C_{101}, C_{110}$ intersects every edge 
   \le \Bigl\lfloor \frac{3k - |A_1 \cap A_2| - |A_2 \cap A_3| - |A_1 \cap A_3| + 2}{2}\Bigr\rfloor,
 \end{aligned}
 \end{equation}
-strengthened to $\lfloor (g_1 + g_2 + g_3 + 1)/2\rfloor$ whenever the number of odd integers among $g_1, g_2, g_3$ is not equal to $2$.
+and at most $\lfloor (g_1 + g_2 + g_3 + 1)/2\rfloor$ whenever the number of odd integers among $g_1, g_2, g_3$ is not equal to $2$.
 \end{theorem}
 
 \begin{proof}
-Assume for contradiction that none of the four candidate sets is a global transversal of $\mathcal{F}$. Then there exist edges $B_1, B_2, B_3, B_4 \in \mathcal{F}$ disjoint from $C_{000}, C_{011}, C_{101}, C_{110}$, respectively. By property $(7,2)$, the seven-edge subfamily $\{A_1, A_2, A_3, B_1, B_2, B_3, B_4\} \subseteq \mathcal{F}$ admits a transversal $S \subseteq V$ with $|S| \le 2$.
-
-Since $A_1 \cap A_2 \cap A_3 = \emptyset$, no single vertex can lie in all three of $A_1, A_2, A_3$. Thus $|S| = 2$, say $S = \{u,w\}$, and by the pigeonhole principle one of the two vertices covers at least two of $A_1, A_2, A_3$ while the other covers the third. Up to swapping $u$ and $w$, there are three cases:
+Suppose none of $C_{000}, C_{011}, C_{101}, C_{110}$ is a transversal of $\mathcal{F}$, and pick edges $B_1, B_2, B_3, B_4 \in \mathcal{F}$ disjoint from $C_{000}, C_{011}, C_{101}, C_{110}$, respectively. By property $(7,2)$, $\{A_1, A_2, A_3, B_1, B_2, B_3, B_4\}$ has a transversal $S$ with $|S| \le 2$. Since $A_1 \cap A_2 \cap A_3 = \emptyset$, no single vertex belongs to all three of $A_1, A_2, A_3$. Thus $S = \{u,w\}$, where up to swapping $u$ and $w$ one vertex lies in the intersection of two of $A_1, A_2, A_3$ and the other lies in the third:
 \begin{itemize}
-\item If $u \in A_1 \cap A_2$, then $u \notin A_3$, so $u \in A_1 \setminus A_3 \subseteq Z_0 \cup Z_1$. Meanwhile $w \in A_3$: either $w \notin A_2$, giving $w \in A_3 \setminus A_2 \subseteq Y_0 \cup Y_1$, or $w \in A_2 \cap A_3$, giving $w \notin A_1$ and hence $w \in A_2 \setminus A_1 \subseteq X_0 \cup X_1$.
-\item If $u \in A_2 \cap A_3$, then $u \notin A_1$, so $u \in A_2 \setminus A_1 \subseteq X_0 \cup X_1$. Meanwhile $w \in A_1$: either $w \notin A_3$, giving $w \in A_1 \setminus A_3 \subseteq Z_0 \cup Z_1$, or $w \in A_1 \cap A_3$, giving $w \notin A_2$ and hence $w \in A_3 \setminus A_2 \subseteq Y_0 \cup Y_1$.
-\item If $u \in A_1 \cap A_3$, then $u \notin A_2$, so $u \in A_3 \setminus A_2 \subseteq Y_0 \cup Y_1$. Meanwhile $w \in A_2$: either $w \notin A_1$, giving $w \in A_2 \setminus A_1 \subseteq X_0 \cup X_1$, or $w \in A_1 \cap A_2$, giving $w \notin A_3$ and hence $w \in A_1 \setminus A_3 \subseteq Z_0 \cup Z_1$.
+\item If $u \in A_1 \cap A_2$, then $u \notin A_3$, so $u \in A_1 \setminus A_3 \subseteq Z_0 \cup Z_1$. For $w \in A_3$, either $w \notin A_2$, giving $w \in A_3 \setminus A_2 \subseteq Y_0 \cup Y_1$, or $w \in A_2 \cap A_3$, giving $w \notin A_1$ and $w \in A_2 \setminus A_1 \subseteq X_0 \cup X_1$.
+\item If $u \in A_2 \cap A_3$, then $u \in A_2 \setminus A_1 \subseteq X_0 \cup X_1$, while $w \in A_1$ lies either in $A_1 \setminus A_3 \subseteq Z_0 \cup Z_1$ (if $w \notin A_3$) or in $A_3 \setminus A_2 \subseteq Y_0 \cup Y_1$ (if $w \in A_1 \cap A_3$).
+\item If $u \in A_1 \cap A_3$, then $u \in A_3 \setminus A_2 \subseteq Y_0 \cup Y_1$, while $w \in A_2$ lies either in $A_2 \setminus A_1 \subseteq X_0 \cup X_1$ (if $w \notin A_1$) or in $A_1 \setminus A_3 \subseteq Z_0 \cup Z_1$ (if $w \in A_1 \cap A_2$).
 \end{itemize}
-In every subcase, one vertex of $\{u,w\}$ lies in one of the three unions $X_0 \cup X_1$, $Y_0 \cup Y_1$, $Z_0 \cup Z_1$ (with some index bit $b_1 \in \{0,1\}$) and the other vertex lies in a distinct union among the three (with some index bit $b_2 \in \{0,1\}$). Because the four index triples $(0,0,0), (0,1,1), (1,0,1), (1,1,0) \in \{0,1\}^3$ form the binary $[3,2,2]_2$ parity-check code, every pair of coordinate positions realizes all four bit pairs $(b_1,b_2) \in \{0,1\}^2$ on a unique codeword. That codeword's candidate set $C_{\alpha\beta\gamma}$ contains both $u$ and $w$, contradicting that the corresponding edge $B_j$ is hit by $S = \{u,w\}$ yet disjoint from $C_{\alpha\beta\gamma}$.
-
-Finally, when $\mathcal{F}$ is $k$-uniform, partition $A_2 \setminus A_1 = X_0 \cup X_1$ with $|X_0| = \lfloor g_1/2\rfloor, |X_1| = \lceil g_1/2\rceil$, and similarly $|Y_0| = \lfloor g_2/2\rfloor, |Y_1| = \lceil g_2/2\rceil$ and $|Z_0| = \lfloor g_3/2\rfloor, |Z_1| = \lceil g_3/2\rceil$. Then $|C_{000}| \le \lfloor g_1/2\rfloor + \lfloor g_2/2\rfloor + \lfloor g_3/2\rfloor$, while $|C_{011}|$, $|C_{101}|$, and $|C_{110}|$ have at most one floor and two ceilings, giving~\eqref{eq:four-cover-bound}.
+In each case $u$ and $w$ belong to two distinct unions among $X_0 \cup X_1$, $Y_0 \cup Y_1$, $Z_0 \cup Z_1$, say with index bits $b_1, b_2 \in \{0,1\}$. Since $(0,0,0), (0,1,1), (1,0,1), (1,1,0)$ form the even-weight code in $\{0,1\}^3$, any two coordinates realize $(b_1,b_2)$ on a unique triple $(\alpha,\beta,\gamma)$, so $\{u,w\} \subseteq C_{\alpha\beta\gamma}$, contradicting that $S$ meets the corresponding edge $B_j$. Splitting $A_2 \setminus A_1$, $A_3 \setminus A_2$, and $A_1 \setminus A_3$ into parts of sizes $\lfloor g_i/2\rfloor$ and $\lceil g_i/2\rceil$ gives~\eqref{eq:four-cover-bound}.
 \end{proof}
 
-Before proving $\lceil 7k/8\rceil$, we note the simple five-edge bound $f(k,r) \le k$ for $k \ge 2$ and $r \ge 7$.
+We also record a short proof of $f(k,r) \le k$ for $k \ge 2$ and $r \ge 7$ (which also follows from $f(k,6) = k$ in~\cite{EFKT92}).
 
-\begin{proposition}[Non-adaptive bound $f(k,r) \le k$ for $k \ge 2, r \ge 7$]\label{prop:self-bound}
+\begin{proposition}\label{prop:self-bound}
 For all $k \ge 2$ and $r \ge 7$, $\mathrm{IsValidBound}(k,r,2,k)$ holds, and hence $f(k,r) \le k$.
 \end{proposition}
 
 \begin{proof}
-Suppose for contradiction that $\mathcal{F}$ is a $k$-uniform $(r,2)$-hypergraph ($k \ge 2, r \ge 7$) with no transversal of size at most $k$. Pick $A_1 \in \mathcal{F}$, and pick $A_2 \in \mathcal{F}$ disjoint from $A_1$ (since $|A_1| = k$). If $k = 2m$ is even, partition $A_1 = X_0 \cup X_1$ and $A_2 = Y_0 \cup Y_1$ into pieces of size $m$; the four unions $X_a \cup Y_b$ ($a,b \in \{0,1\}$) each have cardinality $2m = k$. If $k = 2m + 1$ is odd ($m \ge 1$), fix $x_* \in A_1$ and $y_* \in A_2$, partition $A_1 \setminus \{x_*\} = X_0 \cup X_1$ and $A_2 \setminus \{y_*\} = Y_0 \cup Y_1$ into pieces of size $m$, and form the five sets
+Suppose $\mathcal{F}$ is a $k$-uniform $(r,2)$-hypergraph ($k \ge 2, r \ge 7$) with no transversal of size at most $k$. Pick $A_1 \in \mathcal{F}$ and $A_2 \in \mathcal{F}$ disjoint from $A_1$. If $k = 2m$ is even, split $A_1 = X_0 \cup X_1$ and $A_2 = Y_0 \cup Y_1$ into $m$-element subsets; the four unions $X_a \cup Y_b$ ($a,b \in \{0,1\}$) each have size $2m = k$. If $k = 2m + 1$ is odd ($m \ge 1$), fix $x_* \in A_1$ and $y_* \in A_2$, split $A_1 \setminus \{x_*\} = X_0 \cup X_1$ and $A_2 \setminus \{y_*\} = Y_0 \cup Y_1$ into $m$-element subsets, and form the five sets
 \[
   \{x_*, y_*\}, \quad
   \{x_*\} \cup X_0 \cup Y_0, \quad
@@ -291,122 +252,98 @@ Suppose for contradiction that $\mathcal{F}$ is a $k$-uniform $(r,2)$-hypergraph
   \{y_*\} \cup X_0 \cup Y_1, \quad
   \{y_*\} \cup X_1 \cup Y_0,
 \]
-each of cardinality at most $2m + 1 = k$. Choosing avoiding edges $B_1, \dots, B_s \in \mathcal{F}$ ($s = 4$ for even $k$, $s = 5$ for odd $k$) produces a subfamily $\{A_1, A_2, B_1, \dots, B_s\} \subseteq \mathcal{F}$ of size at most $7 \le r$. Any $2$-transversal of this subfamily must contain one vertex of $A_1$ and one vertex of $A_2$, both of which belong to one of the $s$ avoided sets, a contradiction.
+each of size at most $2m + 1 = k$. Choosing edges $B_1, \dots, B_s \in \mathcal{F}$ ($s \in \{4,5\}$) disjoint from these sets gives at most $7 \le r$ edges $\{A_1, A_2, B_1, \dots, B_s\}$ with no $2$-transversal, a contradiction.
 \end{proof}
 
-\begin{corollary}[Exact value $f(5,7) = 5$]\label{cor:f57}
+\begin{corollary}\label{cor:f57}
 $f(5,7) = 5$.
 \end{corollary}
 
 \begin{proof}
-Theorem~\ref{thm:complete-4m1} at $m = 1$ gives $f(5,7) \ge 5$, and Proposition~\ref{prop:self-bound} at $k = 5, r = 7$ gives $f(5,7) \le 5$.
+Combine Theorem~\ref{thm:complete-4m1} for $m = 1$ with Proposition~\ref{prop:self-bound} for $k = 5, r = 7$.
 \end{proof}
 
-\subsection{Formal Repair of the $\lceil 7k/8\rceil$ Theorem of Fon-Der-Flaass, Kostochka, and Woodall}
+\subsection{The $\lceil 7k/8\rceil$ upper bound}
 
-Write the uniformity as $k = 8q + s$ with $q \ge 1$ and $0 \le s \le 7$. Because $\lceil 7s/8\rceil = s$ for every integer $0 \le s \le 7$, we have $\lceil 7k/8\rceil = \lfloor (7(8q+s) + 7)/8\rfloor = 7q + s$.
-
-When translating the proof of~\cite[Theorem~2, pp.~281--284]{FKW99} into Lean~4, three boundary defects surfaced:
-\begin{enumerate}[label=\textbf{Defect \arabic*}:, leftmargin=*]
-\item \emph{Omitted odd-$s$ threshold in Case~2~\cite[p.~283]{FKW99}.} Using $r_{\mathrm{FKW}} = 8q + s$, \cite{FKW99} defined Case~2 by $3q + s/2 < |A_1 \cap A_2| \le 4q + s/2$ and Case~4 by the condition that every pairwise intersection satisfies $|A \cap B| > 4q + \lceil s/2\rceil$ or $|A \cap B| < q$. Whenever $s \in \{1,3,5,7\}$ is odd, an intersection of size $|A_1 \cap A_2| = 4q + \lceil s/2\rceil = 4q + (s+1)/2$ falls into neither Case~2 nor Case~4 (affecting already $k = 9$, i.e., $q = 1, s = 1, |A_1 \cap A_2| = 5$). Extending Case~2 up to $|A_1 \cap A_2| \le 4q + \lceil s/2\rceil$ resolves this gap: picking $B_i \supseteq A_1 \cap A_2$ in $A_i$ of size $5q + \lceil s/2\rceil$ gives $|B_1 \cup B_2| \le 2(5q + \lceil s/2\rceil) - (4q + \lceil s/2\rceil) = 6q + \lceil s/2\rceil \le 7q + s$, while an edge $A_3$ avoiding $B_1 \cup B_2$ has $|A_3 \cap A_i| \le (8q + s) - (5q + \lceil s/2\rceil) = 3q + \lfloor s/2\rfloor$, satisfying Lemma~1 of~\cite{FKW99}.
-
-\item \emph{Omitted small-intersection branch in Case~4~\cite[p.~283]{FKW99}.} After choosing $A_1, A_3$ with $|A_1 \cap A_3| = x < q$ (maximal among intersections $\le 4q + \lceil s/2\rceil$) and $A_2$ avoiding $B_1 \cup B_3$ where $|B_1| = \lceil (7q+s+x)/2\rceil$ and $|B_3| = \lfloor (7q+s+x)/2\rfloor$, \cite{FKW99} assumed without loss of generality that $a_{12} := |A_1 \cap A_2| > 4q + \lceil s/2\rceil$ and set $|B'_3| = |B'_4| = a_{12} - 3q$. However, it is possible that \emph{both} $|A_1 \cap A_2| \le 4q + \lceil s/2\rceil$ and $|A_2 \cap A_3| \le 4q + \lceil s/2\rceil$. In that event, maximality of $x < q$ implies $|A_1 \cap A_2| \le x < q$ and $|A_2 \cap A_3| \le x < q$, which is immediately refuted by Lemma~1 of~\cite{FKW99}.
-
-\item \emph{Negative set size $|B_2| = 7q - a_{12}$ and misapplied upper bound on $a_{12}$ in Case~4~\cite[pp.~283--284]{FKW99}.} In the large-$a_{12}$ branch of Case~4 ($a_{12} > 4q + \lceil s/2\rceil$, $a_{13}, a_{23} \le x < q$), \cite{FKW99} partitioned $A_3$ into four sets of cardinalities $|B_1| = 7q + s - a_{12}$, $|B_2| = 7q - a_{12}$, and $|B_3| = |B_4| = a_{12} - 3q$, and bounded $|D_i| \le a_{12} + (a_{12} - 3q) + 2x$ on p.~284 by writing $2a_{12} - 3q \le 5q + 2\lceil s/2\rceil$ (which mistakenly assumes $a_{12} \le 4q + \lceil s/2\rceil$, the negation of Case~4). In fact, at $(q,s,x) = (1,6,0)$ ($k = 14$, $T = 13$), $a_{12}$ can equal $14 - \lfloor 13/2\rfloor = 8 > 7q = 7$, making $7q - a_{12} = -1 < 0$. Replacing $|B_2|$ by the saturating difference $\max(0, 7q - a_{12})$ and splitting the remaining
+Write $k = 8q + s$ with $q \ge 1$ and $0 \le s \le 7$, so that $\lceil 7k/8\rceil = \lfloor (7k+7)/8\rfloor = 7q + s$. In checking the proof of~\cite[Theorem~2, pp.~281--284]{FKW99} for formalization, three boundary cases needed minor adjustments:
+\begin{enumerate}[label=(\roman*)]
+\item On p.~283 of~\cite{FKW99} (where uniformity is denoted $8q + s$), Case~2 treats $3q + s/2 < |A_1 \cap A_2| \le 4q + s/2$, while Case~4 assumes every pairwise intersection satisfies $|A \cap B| > 4q + \lceil s/2\rceil$ or $|A \cap B| < q$. When $s$ is odd, the value $|A_1 \cap A_2| = 4q + \lceil s/2\rceil$ (for instance $k = 9$ with $|A_1 \cap A_2| = 5$) lies between the two cases; extending Case~2 up to $4q + \lceil s/2\rceil$ with $|B_1| = |B_2| = 5q + \lceil s/2\rceil$ covers it directly.
+\item In Case~4~\cite[p.~283]{FKW99}, after choosing $A_1, A_3$ with $|A_1 \cap A_3| = x < q$ maximal among intersections $\le 4q + \lceil s/2\rceil$ and $A_2$ avoiding $B_1 \cup B_3$ ($|B_1| = \lceil (7q+s+x)/2\rceil$, $|B_3| = \lfloor (7q+s+x)/2\rfloor$), the argument assumes $a_{12} := |A_1 \cap A_2| > 4q + \lceil s/2\rceil$; when instead both $|A_1 \cap A_2|$ and $|A_2 \cap A_3|$ are at most $4q + \lceil s/2\rceil$, both are at most $x < q$, so Lemma~1 of~\cite{FKW99} applies at once.
+\item In the branch $a_{12} > 4q + \lceil s/2\rceil$ of Case~4~\cite[pp.~283--284]{FKW99}, $A_3$ is split into parts of sizes $|B'_1| = 7q + s - a_{12}$, $|B'_2| = 7q - a_{12}$, and $|B'_3| = |B'_4| = a_{12} - 3q$, and $|D_i| \le 2a_{12} - 3q + 2x$ is estimated on p.~284 using $2a_{12} - 3q \le 5q + 2\lceil s/2\rceil$. At $(q,s,x) = (1,6,0)$ ($k = 14$, $7q+s = 13$), $a_{12}$ can reach $14 - \lfloor 13/2\rfloor = 8 > 7q$, making $7q - a_{12} = -1$. Taking $|B'_2| = \max(0, 7q - a_{12})$ and splitting the remaining $R := (8q + s) - (7q + s - a_{12}) - \max(0, 7q - a_{12})$ vertices of $A_3 \setminus (B'_1 \cup B'_2)$ into $|B'_3| = \lfloor R/2\rfloor$ and $|B'_4| = \lceil R/2\rceil$ handles all $q \ge 1$ and $0 \le s \le 7$: for $a_{12} \le 7q$, we have $|B'_4| = a_{12} - 3q$ and $a_{12} \le (8q+s) - \lfloor (7q+s+x)/2\rfloor$, whence
 \[
-  R := (8q + s) - (7q + s - a_{12}) - \max(0, 7q - a_{12})
+  2a_{12} - 3q + 2x \le 6q + s + x + \bigl((7q + s + x) \bmod 2\bigr) \le 7q + s
 \]
-vertices of $A_3 \setminus (B_1 \cup B_2)$ into $|B_3| = \lfloor R/2\rfloor$ and $|B_4| = \lceil R/2\rceil$ works uniformly for all $q \ge 1$ and $0 \le s \le 7$: when $a_{12} \le 7q$, we have $R = 2a_{12} - 6q$, $|B_4| = a_{12} - 3q$, and since $a_{12} \le (8q + s) - \lfloor (7q + s + x)/2\rfloor$,
-\[
-  a_{12} + (a_{12} - 3q) + 2x \le 6q + s + x + \bigl((7q + s + x) \bmod 2\bigr) \le 7q + s
-\]
-for every $x \le q - 1$; and at the unique tuple $(q,s,x,a_{12}) = (1,6,0,8)$ where $a_{12} > 7q$, we have $|B_2| = 0$, $R = 9$, $|B_3| = 4$, $|B_4| = 5$, and $a_{12} + |B_4| + 2x = 8 + 5 + 0 = 13 = 7q + s$.
+since $x \le q - 1$; and at $(q,s,x,a_{12}) = (1,6,0,8)$ we have $|B'_2| = 0$, $R = 9$, $|B'_3| = 4$, $|B'_4| = 5$, and $a_{12} + |B'_4| + 2x = 13 = 7q + s$.
 \end{enumerate}
 
-\begin{theorem}[Repaired $\lceil 7k/8\rceil$ upper bound]\label{thm:seven-eighths}
-For all integers $k \ge 8$ and $r \ge 7$, the predicate $\mathrm{IsValidBound}(k,r,2,\lceil 7k/8\rceil)$ holds, and hence
+\begin{theorem}\label{thm:seven-eighths}
+For all integers $k \ge 8$ and $r \ge 7$, $\mathrm{IsValidBound}(k,r,2,\lceil 7k/8\rceil)$ holds, and hence
 \[
   f(k,r) \le \Bigl\lceil \frac{7k}{8}\Bigr\rceil = \Bigl\lfloor \frac{7k + 7}{8}\Bigr\rfloor.
 \]
 \end{theorem}
 
 \begin{proof}
-By monotonicity of property $(r,2)$ in $r$, it suffices to treat $r = 7$. Write $k = 8q + s$ with $q \ge 1$ and $0 \le s \le 7$, so $\lceil 7k/8\rceil = 7q + s =: T$. Suppose for contradiction that $\mathcal{F}$ is a $k$-uniform $(7,2)$-hypergraph on $V$ admitting no finite transversal of size at most $T$; then for every finite set $S \subseteq V$ with $|S| \le T$, there exists an edge $A \in \mathcal{F}$ disjoint from $S$.
+It suffices to consider $r = 7$. Write $k = 8q + s$ with $q \ge 1$ and $0 \le s \le 7$, set $T := 7q + s = \lceil 7k/8\rceil$, and suppose that $\mathcal{F}$ is a $k$-uniform $(7,2)$-hypergraph on $V$ with no transversal of size at most $T$, so every finite subset $S \subseteq V$ with $|S| \le T$ misses at least one edge of $\mathcal{F}$.
 
-\medskip
-\noindent\textit{Step 1 (Good-triple Lemma~1 of~\cite{FKW99}).}
-Suppose $A_1, A_2, A_3 \in \mathcal{F}$ satisfy $A_1 \cap A_2 \cap A_3 = \emptyset$ and, after permuting $(A_1,A_2,A_3)$ so that $a_{12} \ge a_{13} \ge a_{23}$ where $a_{ij} := |A_i \cap A_j|$, satisfy
+We first recall Lemma~1 of~\cite{FKW99}. Suppose $A_1, A_2, A_3 \in \mathcal{F}$ satisfy $A_1 \cap A_2 \cap A_3 = \emptyset$ and, after ordering $(A_1,A_2,A_3)$ so that $a_{12} \ge a_{13} \ge a_{23}$ where $a_{ij} := |A_i \cap A_j|$, satisfy
 \[
   a_{12} \le 4q + \Bigl\lceil \frac{s}{2}\Bigr\rceil, \qquad
   2a_{13} \le 6q + s, \qquad
   a_{13} + a_{23} \le 5q + s.
 \]
-Notice that any four additional edges $A_4, A_5, A_6, A_7 \in \mathcal{F}$ form a seven-edge subfamily with $A_1, A_2, A_3$, hence admit a $2$-transversal $\{u,w\}$ which, because $A_1 \cap A_2 \cap A_3 = \emptyset$, satisfies one of: (i) $u \in A_1 \cap A_2$ and $w \in A_3$; (ii) $u \in A_1 \cap A_3$ and $w \in A_2 \setminus A_1$; or (iii) $u \in A_2 \cap A_3$ and $w \in A_1 \setminus (A_2 \cup A_3)$.
+Any four further edges $A_4, A_5, A_6, A_7 \in \mathcal{F}$ admit a $2$-transversal $\{u,w\}$ together with $A_1, A_2, A_3$, which (up to swapping $u$ and $w$) satisfies one of: (a) $u \in A_1 \cap A_2$ and $w \in A_3$; (b) $u \in A_1 \cap A_3$ and $w \in A_2 \setminus A_1$; or (c) $u \in A_2 \cap A_3$ and $w \in A_1 \setminus (A_2 \cup A_3)$.
 \begin{itemize}
-\item If $2a_{13} \le q + a_{12}$, then $a_{23} \le a_{13}$ implies $a_{13} + a_{23} \le q + a_{12}$, so $|A_3 \setminus (A_1 \cup A_2)| = k - a_{13} - a_{23} \ge (8q+s) - (q+a_{12}) = T - a_{12}$. Choose $B_0 \subseteq A_3 \setminus (A_1 \cup A_2)$ of size $T - a_{12}$. Then $|A_3 \setminus B_0| = q + a_{12}$; since $a_{23} \le a_{13} \le \lfloor (q+a_{12})/2\rfloor$, partition $A_3 \setminus B_0 = B_1 \cup B_2$ into disjoint sets with $A_1 \cap A_3 \subseteq B_1$, $|B_1| = \lfloor (q+a_{12})/2\rfloor$, $A_2 \cap A_3 \subseteq B_2$, and $|B_2| = \lceil (q+a_{12})/2\rceil$. Next choose $B'_1 \subseteq A_1 \setminus (A_2 \cup A_3)$ of size $T - a_{12} - |B_2|$ and $B'_2 \subseteq A_2 \setminus (A_1 \cup A_3)$ of size $T - a_{12} - |B_1|$, and set $B_4 := ((A_1 \setminus A_2) \setminus B'_1) \cup ((A_2 \setminus A_1) \setminus B'_2)$, which has size at most $(k - a_{12} - |B'_1|) + (k - a_{12} - |B'_2|) = 2k - 2T + |B_1| + |B_2| = 3q + a_{12} \le 7q + \lceil s/2\rceil \le T$. Picking $A_4, A_5, A_6, A_7$ disjoint from $(A_1 \cap A_2) \cup B_0$, $(A_1 \cap A_2) \cup B_1 \cup B'_2$, $(A_1 \cap A_2) \cup B_2 \cup B'_1$, and $B_4$ (each of size $\le T$) rules out all three branches~(i)--(iii).
-\item If $2a_{13} > q + a_{12}$, choose $B_1 \subseteq A_2 \setminus (A_1 \cup A_3)$ of size $T - a_{12} - a_{13}$ (valid since $2a_{13} > q + a_{12}$ implies $a_{12} + a_{13} \ge q + 1$ and $k - a_{12} - a_{23} \ge T - a_{12} - a_{13}$), choose $B_2 \subseteq A_3 \setminus (A_1 \cup A_2)$ of size $\min(T - a_{12}, k - a_{13} - a_{23})$, set $B_3 := (A_3 \setminus A_1) \setminus B_2 \supseteq A_2 \cap A_3$, choose $B_4 \subseteq A_1 \setminus (A_2 \cup A_3)$ of size $\min(T - a_{12} - |B_3|, k - a_{12} - a_{13})$, and set $B_5 := ((A_1 \setminus A_2) \setminus B_4) \cup ((A_2 \setminus A_1) \setminus B_1)$ (which satisfies $|B_5| \le T$ under $2a_{13} \le 6q + s$ and $a_{12} \le 4q + \lceil s/2\rceil$). Picking $A_4, A_5, A_6, A_7$ avoiding $(A_1 \cap A_2) \cup (A_1 \cap A_3) \cup B_1$, $(A_1 \cap A_2) \cup B_2$, $(A_1 \cap A_2) \cup B_3 \cup B_4$, and $B_5$ again refutes~(i)--(iii).
+\item If $2a_{13} \le q + a_{12}$, then $a_{13} + a_{23} \le 2a_{13} \le q + a_{12}$, so $|A_3 \setminus (A_1 \cup A_2)| = k - a_{13} - a_{23} \ge T - a_{12}$. Pick $B_0 \subseteq A_3 \setminus (A_1 \cup A_2)$ of size $T - a_{12}$. Then $|A_3 \setminus B_0| = q + a_{12}$; since $a_{23} \le a_{13} \le \lfloor (q+a_{12})/2\rfloor$, partition $A_3 \setminus B_0 = B_1 \cup B_2$ into disjoint sets with $A_1 \cap A_3 \subseteq B_1$, $|B_1| = \lfloor (q+a_{12})/2\rfloor$, $A_2 \cap A_3 \subseteq B_2$, and $|B_2| = \lceil (q+a_{12})/2\rceil$. Next pick $B'_1 \subseteq A_1 \setminus (A_2 \cup A_3)$ of size $T - a_{12} - |B_2|$ and $B'_2 \subseteq A_2 \setminus (A_1 \cup A_3)$ of size $T - a_{12} - |B_1|$, and let $B_4 := ((A_1 \setminus A_2) \setminus B'_1) \cup ((A_2 \setminus A_1) \setminus B'_2)$, which has size at most $2k - 2T + |B_1| + |B_2| = 3q + a_{12} \le 7q + \lceil s/2\rceil \le T$. Choosing $A_4, A_5, A_6, A_7$ disjoint from $(A_1 \cap A_2) \cup B_0$, $(A_1 \cap A_2) \cup B_1 \cup B'_2$, $(A_1 \cap A_2) \cup B_2 \cup B'_1$, and $B_4$ rules out~(a)--(c).
+\item If $2a_{13} > q + a_{12}$, pick $B_1 \subseteq A_2 \setminus (A_1 \cup A_3)$ of size $T - a_{12} - a_{13}$, pick $B_2 \subseteq A_3 \setminus (A_1 \cup A_2)$ of size $\min(T - a_{12}, k - a_{13} - a_{23})$, put $B_3 := (A_3 \setminus A_1) \setminus B_2 \supseteq A_2 \cap A_3$, pick $B_4 \subseteq A_1 \setminus (A_2 \cup A_3)$ of size $\min(T - a_{12} - |B_3|, k - a_{12} - a_{13})$, and let $B_5 := ((A_1 \setminus A_2) \setminus B_4) \cup ((A_2 \setminus A_1) \setminus B_1)$ (which satisfies $|B_5| \le T$ since $2a_{13} \le 6q + s$ and $a_{12} \le 4q + \lceil s/2\rceil$). Choosing $A_4, A_5, A_6, A_7$ disjoint from $(A_1 \cap A_2) \cup (A_1 \cap A_3) \cup B_1$, $(A_1 \cap A_2) \cup B_2$, $(A_1 \cap A_2) \cup B_3 \cup B_4$, and $B_5$ again rules out~(a)--(c).
 \end{itemize}
 
-\medskip
-\noindent\textit{Step 2 (Four-case analysis over pairwise intersection sizes in $\mathcal{F}$).}
-Following module \texttt{Erdos644/\allowbreak{}SevenEighths.lean}, we analyze four exhaustive cases:
-\begin{enumerate}[label=\textbf{Case \arabic*}:, leftmargin=*]
+We now divide into four exhaustive cases according to the pairwise intersection sizes in $\mathcal{F}$:
+\begin{enumerate}[label=\textit{Case \arabic*.}, leftmargin=*]
 \item \emph{There exist $A_1, A_3 \in \mathcal{F}$ with $2q \le x := |A_1 \cap A_3|$ and $2x \le 6q + s$.}
-Extend $A_1 \cap A_3$ asymmetrically to $B_1 \subseteq A_1$ of size $4q + \lfloor s/2\rfloor$ and $B_3 \subseteq A_3$ of size $3q + x + \lceil s/2\rceil$ (valid since $x \le 3q + \lfloor s/2\rfloor \le 4q + \lfloor s/2\rfloor \le k$ and $3q + x + \lceil s/2\rceil \le 6q + \lfloor s/2\rfloor + \lceil s/2\rceil \le k$). Then $|B_1 \cup B_3| \le (4q + \lfloor s/2\rfloor) + (3q + x + \lceil s/2\rceil) - x = 7q + s = T$. Pick $A_2 \in \mathcal{F}$ disjoint from $B_1 \cup B_3$. Then $A_1 \cap A_2 \cap A_3 = \emptyset$, $|A_1 \cap A_2| \le k - (4q + \lfloor s/2\rfloor) = 4q + \lceil s/2\rceil$, and $|A_2 \cap A_3| \le k - (3q + x + \lceil s/2\rceil) = 5q + \lfloor s/2\rfloor - x \le 3q + \lfloor s/2\rfloor$. Moreover, $2|A_1 \cap A_3| = 2x \le 6q + s$, $2|A_2 \cap A_3| \le 10q + s - 2x \le 6q + s$ (since $x \ge 2q$), and $|A_1 \cap A_3| + |A_2 \cap A_3| \le 5q + \lfloor s/2\rfloor \le 5q + s$, so Step~1 yields a contradiction.
+Extend $A_1 \cap A_3$ to $B_1 \subseteq A_1$ of size $4q + \lfloor s/2\rfloor$ and $B_3 \subseteq A_3$ of size $3q + x + \lceil s/2\rceil$, so $|B_1 \cup B_3| \le 7q + s = T$. An edge $A_2 \in \mathcal{F}$ disjoint from $B_1 \cup B_3$ satisfies $A_1 \cap A_2 \cap A_3 = \emptyset$, $|A_1 \cap A_2| \le 4q + \lceil s/2\rceil$, and $|A_2 \cap A_3| \le 5q + \lfloor s/2\rfloor - x \le 3q + \lfloor s/2\rfloor$. Since $2|A_1 \cap A_3| = 2x \le 6q + s$, $2|A_2 \cap A_3| \le 10q + s - 2x \le 6q + s$, and $|A_1 \cap A_3| + |A_2 \cap A_3| \le 5q + \lfloor s/2\rfloor \le 5q + s$, Lemma~1 gives a contradiction.
 
-\item \emph{Case~1 fails, and there exist $A_1, A_2 \in \mathcal{F}$ with $6q + s < 2|A_1 \cap A_2|$ and $|A_1 \cap A_2| \le 4q + \lceil s/2\rceil$.}
-Extend $A_1 \cap A_2$ to $B_1 \subseteq A_1$ and $B_2 \subseteq A_2$ each of size $5q + \lceil s/2\rceil \le k$, so $|B_1 \cup B_2| \le 10q + 2\lceil s/2\rceil - |A_1 \cap A_2| \le 7q + s = T$. Pick $A_3 \in \mathcal{F}$ disjoint from $B_1 \cup B_2$. Then $A_1 \cap A_2 \cap A_3 = \emptyset$ and $|A_1 \cap A_3|, |A_2 \cap A_3| \le k - (5q + \lceil s/2\rceil) = 3q + \lfloor s/2\rfloor$. Because Case~1 fails, both $|A_1 \cap A_3| < 2q$ and $|A_2 \cap A_3| < 2q$, giving $2|A_1 \cap A_3| < 4q \le 6q + s$, $2|A_2 \cap A_3| < 4q \le 6q + s$, and $|A_1 \cap A_3| + |A_2 \cap A_3| < 4q \le 5q + s$, which Step~1 refutes.
+\item \emph{Case~1 does not hold, and there exist $A_1, A_2 \in \mathcal{F}$ with $6q + s < 2|A_1 \cap A_2|$ and $|A_1 \cap A_2| \le 4q + \lceil s/2\rceil$.}
+Extend $A_1 \cap A_2$ to $B_1 \subseteq A_1$ and $B_2 \subseteq A_2$ each of size $5q + \lceil s/2\rceil \le k$, so $|B_1 \cup B_2| \le 10q + 2\lceil s/2\rceil - |A_1 \cap A_2| \le 7q + s = T$. Pick $A_3 \in \mathcal{F}$ disjoint from $B_1 \cup B_2$. Then $A_1 \cap A_2 \cap A_3 = \emptyset$ and $|A_1 \cap A_3|, |A_2 \cap A_3| \le 3q + \lfloor s/2\rfloor$. Since Case~1 fails, $|A_1 \cap A_3| < 2q$ and $|A_2 \cap A_3| < 2q$, so $2|A_1 \cap A_3|, 2|A_2 \cap A_3| < 4q \le 6q + s$ and $|A_1 \cap A_3| + |A_2 \cap A_3| < 4q \le 5q + s$, contradicting Lemma~1.
 
-\item \emph{Cases~1 and~2 fail, and there exist $A_1, A_2 \in \mathcal{F}$ with $q \le |A_1 \cap A_2| < 2q$.}
-Extend $A_1 \cap A_2$ to $B_1 \subseteq A_1$ and $B_2 \subseteq A_2$ each of size $4q + \lfloor s/2\rfloor$, so $|B_1 \cup B_2| \le 8q + 2\lfloor s/2\rfloor - q \le 7q + s = T$. Pick $A_3 \in \mathcal{F}$ disjoint from $B_1 \cup B_2$. Then $A_1 \cap A_2 \cap A_3 = \emptyset$ and $|A_1 \cap A_3|, |A_2 \cap A_3| \le k - (4q + \lfloor s/2\rfloor) = 4q + \lceil s/2\rceil$. Because both Case~1 and Case~2 fail, neither $|A_1 \cap A_3|$ nor $|A_2 \cap A_3|$ can lie in $[2q, 4q + \lceil s/2\rceil]$, so $|A_1 \cap A_3| < 2q$ and $|A_2 \cap A_3| < 2q$. Again $2|A_1 \cap A_3|, 2|A_2 \cap A_3| < 4q \le 6q + s$ and $|A_1 \cap A_3| + |A_2 \cap A_3| < 4q \le 5q + s$, contradicting Step~1.
+\item \emph{Cases~1 and~2 do not hold, and there exist $A_1, A_2 \in \mathcal{F}$ with $q \le |A_1 \cap A_2| < 2q$.}
+Extend $A_1 \cap A_2$ to $B_1 \subseteq A_1$ and $B_2 \subseteq A_2$ each of size $4q + \lfloor s/2\rfloor$, so $|B_1 \cup B_2| \le 8q + 2\lfloor s/2\rfloor - q \le 7q + s = T$. Pick $A_3 \in \mathcal{F}$ disjoint from $B_1 \cup B_2$. Then $A_1 \cap A_2 \cap A_3 = \emptyset$ and $|A_1 \cap A_3|, |A_2 \cap A_3| \le 4q + \lceil s/2\rceil$. Since Cases~1 and~2 fail, neither $|A_1 \cap A_3|$ nor $|A_2 \cap A_3|$ lies in $[2q, 4q + \lceil s/2\rceil]$, so both are strictly less than $2q$, again contradicting Lemma~1.
 
-\item \emph{Cases~1--3 all fail, so no pair $C, D \in \mathcal{F}$ has $q \le |C \cap D| \le 4q + \lceil s/2\rceil$.}
-Notice first that not all pairs of edges can intersect in $> 4q + \lceil s/2\rceil$ vertices, because fixing $A_1 \in \mathcal{F}$ and picking $A_3 \in \mathcal{F}$ disjoint from a $T$-subset of $A_1$ gives $|A_1 \cap A_3| \le k - T = q \le 4q + \lceil s/2\rceil$, hence $|A_1 \cap A_3| < q$. Choose $A_1, A_3 \in \mathcal{F}$ maximizing $x := |A_1 \cap A_3|$ among all pairs with $|C \cap D| \le 4q + \lceil s/2\rceil$; thus $0 \le x < q$, and every pair $C, D \in \mathcal{F}$ satisfies either $|C \cap D| \le x$ or $|C \cap D| > 4q + \lceil s/2\rceil$. Extend $A_1 \cap A_3$ to $B_1 \subseteq A_1$ of size $\lceil (T + x)/2\rceil$ and $B_3 \subseteq A_3$ of size $\lfloor (T + x)/2\rfloor$, so $|B_1 \cup B_3| = T$, and pick $A_2 \in \mathcal{F}$ avoiding $B_1 \cup B_3$. Then $A_1 \cap A_2 \cap A_3 = \emptyset$, $|A_1 \cap A_2| \le k - \lceil (T + x)/2\rceil$, and $|A_2 \cap A_3| \le k - \lfloor (T + x)/2\rfloor$.
-\begin{itemize}
-\item If both $|A_1 \cap A_2| \le 4q + \lceil s/2\rceil$ and $|A_2 \cap A_3| \le 4q + \lceil s/2\rceil$, then $|A_1 \cap A_2|, |A_2 \cap A_3| \le x < q$, and Step~1 yields a contradiction.
-\item Otherwise, since $|A_1 \cap A_2| + |A_2 \cap A_3| \le |A_2| = 8q + s \le 2(4q + \lceil s/2\rceil)$, at most one of $|A_1 \cap A_2|, |A_2 \cap A_3|$ exceeds $4q + \lceil s/2\rceil$. Relabeling $A_1 \leftrightarrow A_3$ if necessary, we have $4q + \lceil s/2\rceil < a_{12} \le k - \lfloor (T + x)/2\rfloor$ and $a_{13}, a_{23} \le x < q$. Since $a_{13} + a_{23} \le 2x \le T - a_{12}$, extend $(A_1 \cap A_3) \cup (A_2 \cap A_3)$ to $B'_1 \subseteq A_3$ of size $T - a_{12}$, choose $B'_2 \subseteq A_3 \setminus B'_1$ of size $\max(0, 7q - a_{12})$, and split $R := (A_3 \setminus B'_1) \setminus B'_2$ into $B'_3, B'_4$ of sizes $\lfloor |R|/2\rfloor$ and $\lceil |R|/2\rceil$. Pick $A_4$ avoiding $(A_1 \cap A_2) \cup B'_1$ and $A_5$ avoiding $(A_1 \cap A_2) \cup B'_2$. For $i \in \{1,2\}$, $C_i := A_4 \cap A_i \subseteq A_i \setminus A_{12}$ has $|C_i| \le k - a_{12} \le 4q + \lceil s/2\rceil$, so $|C_i| \le x$. As verified in Defect~3 above, $(A_1 \cap A_2) \cup B'_3 \cup (A_1 \cap A_3) \cup C_2$ and $(A_1 \cap A_2) \cup B'_4 \cup (A_2 \cap A_3) \cup C_1$ each have cardinality at most $T$, yielding avoiding edges $A_6, A_7 \in \mathcal{F}$ that contradict property $(7,2)$ on $\{A_1,\dots,A_7\}$.
-\end{itemize}
+\item \emph{Cases~1--3 all fail, so every pair $C, D \in \mathcal{F}$ satisfies $|C \cap D| < q$ or $|C \cap D| > 4q + \lceil s/2\rceil$.}
+Picking $A_1 \in \mathcal{F}$ and an edge avoiding a $T$-subset of $A_1$ gives a pair intersecting in at most $k - T = q \le 4q + \lceil s/2\rceil$ vertices, so intersections of size $< q$ exist. Choose $A_1, A_3 \in \mathcal{F}$ maximizing $x := |A_1 \cap A_3|$ subject to $|A_1 \cap A_3| \le 4q + \lceil s/2\rceil$; then $0 \le x < q$. Extend $A_1 \cap A_3$ to $B_1 \subseteq A_1$ of size $\lceil (T + x)/2\rceil$ and $B_3 \subseteq A_3$ of size $\lfloor (T + x)/2\rfloor$, so $|B_1 \cup B_3| = T$, and pick $A_2 \in \mathcal{F}$ disjoint from $B_1 \cup B_3$. Then $A_1 \cap A_2 \cap A_3 = \emptyset$, $|A_1 \cap A_2| \le k - \lceil (T + x)/2\rceil$, and $|A_2 \cap A_3| \le k - \lfloor (T + x)/2\rfloor$. If both $|A_1 \cap A_2|$ and $|A_2 \cap A_3|$ are at most $4q + \lceil s/2\rceil$, then both are at most $x < q$, contradicting Lemma~1. Otherwise, since $|A_1 \cap A_2| + |A_2 \cap A_3| \le |A_2| = 8q + s \le 2(4q + \lceil s/2\rceil)$, exactly one exceeds $4q + \lceil s/2\rceil$; swapping $A_1$ and $A_3$ if needed, we have $4q + \lceil s/2\rceil < a_{12} \le k - \lfloor (T + x)/2\rfloor$ and $a_{13}, a_{23} \le x < q$. Extend $(A_1 \cap A_3) \cup (A_2 \cap A_3)$ to $B'_1 \subseteq A_3$ of size $T - a_{12}$, pick $B'_2 \subseteq A_3 \setminus B'_1$ of size $\max(0, 7q - a_{12})$, and split $R := (A_3 \setminus B'_1) \setminus B'_2$ into $B'_3, B'_4$ of sizes $\lfloor |R|/2\rfloor$ and $\lceil |R|/2\rceil$. Choose $A_4$ disjoint from $(A_1 \cap A_2) \cup B'_1$ and $A_5$ disjoint from $(A_1 \cap A_2) \cup B'_2$. For $i \in \{1,2\}$, $C_i := A_4 \cap A_i \subseteq A_i \setminus A_2$ (respectively $A_2 \setminus A_1$) satisfies $|C_i| \le k - a_{12} \le 4q + \lceil s/2\rceil$, so $|C_i| \le x$. By~(iii) above, $(A_1 \cap A_2) \cup B'_3 \cup (A_1 \cap A_3) \cup C_2$ and $(A_1 \cap A_2) \cup B'_4 \cup (A_2 \cap A_3) \cup C_1$ each have size at most $T$, yielding avoiding edges $A_6, A_7 \in \mathcal{F}$ that contradict property $(7,2)$ on $\{A_1,\dots,A_7\}$.
 \end{enumerate}
-This exhausts all cases and completes the proof.
+This completes the proof.
 \end{proof}
 
-\begin{corollary}[Exact value $f(9,7) = 8$]\label{cor:f97}
+\begin{corollary}\label{cor:f97}
 $f(9,7) = 8$.
 \end{corollary}
 
 \begin{proof}
-Theorem~\ref{thm:complete-4m1} at $m = 2$ gives $f(9,7) \ge 3(2) + 2 = 8$, and Theorem~\ref{thm:seven-eighths} at $k = 9, r = 7$ gives $f(9,7) \le \lceil 63/8\rceil = 8$.
+Theorem~\ref{thm:complete-4m1} for $m = 2$ gives $f(9,7) \ge 8$, and Theorem~\ref{thm:seven-eighths} for $k = 9, r = 7$ gives $f(9,7) \le \lceil 63/8\rceil = 8$.
 \end{proof}
 
-\section{Monotonicity in Uniformity, Blow-Up Obstructions, and Affine Parity Barriers}\label{sec:mono}
+\section{Monotonicity in $k$ and parity constructions}\label{sec:mono}
 
-\subsection{Monotonicity in $k$ and Non-Oscillation Modulo $d$}
+Because the known lower-bound constructions for $f(k,7)$ depend on $k \bmod 4$, one might ask in connection with Problem~644(ii) whether $f(k,r)/k$ could have different limit points along different residue classes modulo some integer $d$. The following monotonicity property rules this out.
 
-Because extremal lower-bound constructions for $f(k,7)$ depend strongly on $k \bmod 4$ ($k = 4m$ in~\cite{FKW99} and $k = 4m + 1$ in Theorem~\ref{thm:complete-4m1}), a natural question for Erd\H{o}s Problem~644(ii) is whether $f(k,r)/k$ could oscillate between distinct constants along different congruence classes modulo $d$. We rule this out completely by proving that $f(k,r,t)$ is non-decreasing in $k$ for all parameters.
-
-\begin{theorem}[Monotonicity in uniformity]\label{thm:monotonicity}
-For all $k, r, t, b \in \mathbb{N}$,
-\[
-  \mathrm{IsValidBound}(k+1, r, t, b) \implies \mathrm{IsValidBound}(k, r, t, b).
-\]
-Consequently, $\widehat{f}(k,r,t) \le \widehat{f}(k+1,r,t)$ for all $k,r,t \in \mathbb{N}$, and for every $r \ge 3$ and $0 \le k_1 \le k_2$,
+\begin{theorem}\label{thm:monotonicity}
+For all $k, r, t, b \in \mathbb{N}$, $\mathrm{IsValidBound}(k+1, r, t, b)$ implies $\mathrm{IsValidBound}(k, r, t, b)$. Consequently, $\widehat{f}(k,r,t) \le \widehat{f}(k+1,r,t)$ for all $k,r,t \in \mathbb{N}$, and for every $r \ge 3$ and $0 \le k_1 \le k_2$,
 \[
   f(k_1, r) \le f(k_2, r).
 \]
 \end{theorem}
 
 \begin{proof}
-Assume $\mathrm{IsValidBound}(k+1, r, t, b)$, and let $\mathcal{F}$ be any $k$-uniform hypergraph on $V$ with property $(r,t)$. Introduce a disjoint set $W$ of $b + 1$ fresh auxiliary vertices (formalized in \texttt{Erdos644/Monotonicity.lean} as the sum type $V \oplus \mathrm{Fin}(b+1)$), and define the $(k+1)$-uniform hypergraph on $V \sqcup W$ by
+Assume $\mathrm{IsValidBound}(k+1, r, t, b)$, and let $\mathcal{F}$ be a $k$-uniform hypergraph on $V$ with property $(r,t)$. Take a set $W$ of $b + 1$ new vertices disjoint from $V$, and define the $(k+1)$-uniform hypergraph on $V \sqcup W$ by
 \[
   \mathcal{F}' := \bigl\{e \cup \{w\} : e \in \mathcal{F},\; w \in W\bigr\}.
 \]
-Let $\mathcal{E}' \subseteq \mathcal{F}'$ be any finite subfamily with $|\mathcal{E}'| \le r$. Projecting each edge $e' \in \mathcal{E}'$ to $e' \cap V \in \mathcal{F}$ produces a finite subfamily $\mathcal{E} \subseteq \mathcal{F}$ with $|\mathcal{E}| \le |\mathcal{E}'| \le r$. By property $(r,t)$ of $\mathcal{F}$, $\mathcal{E}$ admits a transversal $S_0 \subseteq V$ with $|S_0| \le t$, and $S_0$ hits $e \cup \{w\}$ for every $e \cup \{w\} \in \mathcal{E}'$. Thus $\mathcal{F}'$ has property $(r,t)$.
-
-Applying $\mathrm{IsValidBound}(k+1, r, t, b)$ to $\mathcal{F}'$ yields a finite transversal $S' \subseteq V \sqcup W$ of $\mathcal{F}'$ with $|S'| \le b$. Because $|W| = b + 1 > |S'|$, there exists at least one auxiliary vertex $w_0 \in W \setminus S'$. Set $S := S' \cap V$; then $|S| \le |S'| \le b$, and for every $e \in \mathcal{F}$, since $S'$ hits $e \cup \{w_0\} \in \mathcal{F}'$ and $w_0 \notin S'$, $S'$ must intersect $e$ inside $V$, so $S \cap e \neq \emptyset$. Hence $\mathrm{IsValidBound}(k,r,t,b)$ holds. Taking infima over $b$ and using $\widehat{f}(k,r,2) \le 2k < \infty$ for $r \ge 3$ gives $f(k,r) \le f(k+1,r)$ and, by induction, $f(k_1,r) \le f(k_2,r)$ for $k_1 \le k_2$.
+For any finite subfamily $\mathcal{E}' \subseteq \mathcal{F}'$ with $|\mathcal{E}'| \le r$, its projection $\{e' \cap V : e' \in \mathcal{E}'\} \subseteq \mathcal{F}$ has size at most $r$, hence admits a transversal $S_0 \subseteq V$ with $|S_0| \le t$, which also meets every member of $\mathcal{E}'$. Thus $\mathcal{F}'$ has property $(r,t)$ and admits a finite transversal $S' \subseteq V \sqcup W$ with $|S'| \le b$. Since $|W| = b + 1 > |S'|$, we can pick $w_0 \in W \setminus S'$. Then $S := S' \cap V$ satisfies $|S| \le b$, and for each $e \in \mathcal{F}$ the set $S'$ meets $e \cup \{w_0\}$ outside $\{w_0\}$, so $S \cap e \neq \emptyset$. Taking infima over $b$ and using $\widehat{f}(k,r,2) \le 2k < \infty$ for $r \ge 3$ gives $f(k_1,r) \le f(k_2,r)$ for $k_1 \le k_2$.
 \end{proof}
 
-\begin{corollary}[Absence of periodic modular oscillation]\label{cor:non-oscillation}
-Fix integers $r \ge 3$, $d \ge 1$, and $0 \le j < d$. Then
+\begin{corollary}\label{cor:non-oscillation}
+For all integers $r \ge 3$, $d \ge 1$, and $0 \le j < d$,
 \[
   \liminf_{m \to \infty} \frac{f(dm + j, r)}{dm + j} = \liminf_{k \to \infty} \frac{f(k,r)}{k}, \qquad
   \limsup_{m \to \infty} \frac{f(dm + j, r)}{dm + j} = \limsup_{k \to \infty} \frac{f(k,r)}{k}.
@@ -414,63 +351,46 @@ Fix integers $r \ge 3$, $d \ge 1$, and $0 \le j < d$. Then
 \end{corollary}
 
 \begin{proof}
-For every integer $k \ge d + j$, set $m := \lfloor (k - j)/d\rfloor \ge 1$, so that $dm + j \le k < d(m+1) + j$. Theorem~\ref{thm:monotonicity} yields $f(dm + j, r) \le f(k,r) \le f(d(m+1) + j, r)$. Dividing by $k$ and observing that $(dm + j)/k \to 1$ and $(d(m+1) + j)/k \to 1$ as $k \to \infty$ shows that both the limit inferior and limit superior along $dm + j$ agree with those over all $k \in \mathbb{N}$.
+For every integer $k \ge d + j$, let $m := \lfloor (k - j)/d\rfloor \ge 1$, so $dm + j \le k < d(m+1) + j$. By Theorem~\ref{thm:monotonicity}, $f(dm + j, r) \le f(k,r) \le f(d(m+1) + j, r)$. Dividing by $k$ and letting $k \to \infty$ gives both equalities since $(dm+j)/k \to 1$ and $(d(m+1)+j)/k \to 1$.
 \end{proof}
 
-\subsection{Failure of Exact Super-Multiplicativity and Black-Box Blow-Up Obstruction}
+In view of Theorem~\ref{thm:monotonicity} and Fekete's lemma, Problem~644(ii) would follow if one could blow up any $k_0$-uniform $(r,2)$-hypergraph $\mathcal{F}_0$ into $(mk_0)$-uniform $(r,2)$-hypergraphs $\mathcal{F}_m$ with $\tau(\mathcal{F}_m) \ge m\,\tau(\mathcal{F}_0)$. Corollaries~\ref{cor:f57} and~\ref{cor:f97} together with Theorem~\ref{thm:seven-eighths} show that exact super-multiplicativity fails at $r = 7$.
 
-In view of Theorem~\ref{thm:monotonicity} and Fekete's lemma, Erd\H{o}s Problem~644(ii) would follow immediately if one could blow up an arbitrary $k_0$-uniform $(r,2)$-hypergraph $\mathcal{F}_0$ into $(mk_0)$-uniform $(r,2)$-hypergraphs $\mathcal{F}_m$ satisfying $\tau(\mathcal{F}_m) \ge m\,\tau(\mathcal{F}_0)$ (or even $\liminf_{m \to \infty} \tau(\mathcal{F}_m)/(mk_0) \ge \tau(\mathcal{F}_0)/k_0$). Our exact values at $k_0 = 5$ and $k_0 = 9$ show that no such black-box blow-up exists.
-
-\begin{corollary}[Counterexamples to exact super-multiplicativity]\label{cor:supermult-cex}
-At $r = 7$, the function $k \mapsto f(k,7)$ violates exact super-multiplicativity at $k_0 = 5$ and at $k_0 = 9$:
-\[
-  f(8 \cdot 5, 7) \le 35 < 40 = 8\,f(5,7), \qquad
-  f(8 \cdot 9, 7) \le 63 < 64 = 8\,f(9,7).
-\]
-In particular, $\limsup_{k \to \infty} f(k,7)/k \le 7/8 < 8/9 = f(9,7)/9 < 1 = f(5,7)/5$.
+\begin{corollary}\label{cor:supermult-cex}
+$f(8 \cdot 5, 7) \le 35 < 40 = 8\,f(5,7)$ and $f(8 \cdot 9, 7) \le 63 < 64 = 8\,f(9,7)$. In particular, $\limsup_{k \to \infty} f(k,7)/k \le 7/8 < 8/9 = f(9,7)/9 < 1 = f(5,7)/5$.
 \end{corollary}
 
 \begin{proof}
-Combine Corollaries~\ref{cor:f57} and~\ref{cor:f97} with Theorem~\ref{thm:seven-eighths} at $k = 40$ ($\lceil 280/8\rceil = 35$) and $k = 72$ ($\lceil 504/8\rceil = 63$).
+Apply Corollaries~\ref{cor:f57} and~\ref{cor:f97} together with Theorem~\ref{thm:seven-eighths} at $k = 40$ and $k = 72$.
 \end{proof}
 
-\begin{remark}[Why standard blow-ups lose an additive or multiplicative term]
-Corollary~\ref{cor:supermult-cex} shows that any valid $(7,2)$-preserving blow-up of a general $k_0$-uniform hypergraph $\mathcal{F}_0$ must subtract an additive offset $C \ge 1$ before scaling ($\tau(\mathcal{F}_m) \ge m(\tau(\mathcal{F}_0) - C)$), and applying the same comparison at $k_0 = 1$ ($f(1,7) = 2$ versus $f(8,7) \le 7 < 8(2-1)$) forces $C \ge 2$. Indeed, replacing each vertex $u \in V_0$ by a block $B_u$ of size $m + d$ and replacing $e \in \mathcal{F}_0$ by all unions $\bigcup_{u \in e} S_u$ ($S_u \in \binom{B_u}{m}$) gives $\tau(\mathcal{F}_m) = (d+1)\tau(\mathcal{F}_0)$, but when one vertex of $V_0$ covers $r - 1$ edges and a second vertex covers $1$ edge, preserving property $(r,2)$ requires $(r-1)d < m + d$, i.e., $d < m/(r-2)$, losing a multiplicative factor of $r - 2$. Resolving Problem~644(ii) therefore requires showing that finite-scale additive surpluses $\tau(\mathcal{F}_0) - c_r k_0$ stay $o(k_0)$ as $k_0 \to \infty$.
+\begin{remark}
+Corollary~\ref{cor:supermult-cex} implies that any general $(7,2)$-preserving blow-up from uniformity $k_0$ to $mk_0$ must lose an additive constant $C \ge 1$ before multiplying by $m$ ($\tau(\mathcal{F}_m) \ge m(\tau(\mathcal{F}_0) - C)$), and comparing $f(1,7) = 2$ with $f(8,7) \le 7 < 8(2-1)$ shows $C \ge 2$. Similarly, replacing each vertex $u \in V_0$ by a block $B_u$ of size $m + d$ and each edge $e \in \mathcal{F}_0$ by all unions $\bigcup_{u \in e} S_u$ ($S_u \in \binom{B_u}{m}$) yields $\tau(\mathcal{F}_m) = (d+1)\tau(\mathcal{F}_0)$, but preserving property $(r,2)$ when one vertex covers $r - 1$ edges and another covers $1$ edge requires $(r-1)d < m + d$, i.e., $d < m/(r-2)$, losing a factor of $r - 2$.
 \end{remark}
 
-\subsection{The $\mathbb{F}_2^d$ Affine Parity-Code Barrier and Certified Small-$k$ Summary}
+Finally, since the $k = 4m$ family of~\cite{FKW99} imposes one binary parity condition $|e \cap X| \equiv 1 \pmod 2$ to gain $+1$ over $K_{7m-1}^{(4m)}$, it is natural to check the effect of imposing $d \ge 2$ linear parity conditions over $\mathbb{F}_2$.
 
-Because the $k = 4m$ construction of~\cite{FKW99} restricts $\binom{S}{4m}$ ($|S| = 7m+1$) by a single parity condition $|A \cap X| \equiv 1 \pmod 2$ ($|X| = 4m$) to gain $+1$ over $3m$, it is natural to ask whether imposing $d \ge 2$ linear parity constraints over $\mathbb{F}_2$ can increase $\liminf_{k \to \infty} f(k,7)/k$ strictly above $3/4$. We formalize the elementary transversal upper bound for affine parity families and explain why Fano orthogonality restricts the gain to $O(d)$.
-
-\begin{proposition}[Odd-support global transversal bound for affine parity families]\label{prop:parity-barrier}
-Let $\mathcal{F}$ be a hypergraph on $V$, and let $X_c \subseteq V$ be any finite subset such that $|e \cap X_c| \equiv 1 \pmod 2$ for every $e \in \mathcal{F}$. Then $X_c$ is a global transversal of $\mathcal{F}$, and hence $\tau(\mathcal{F}) \le |X_c|$. In particular, if $S$ is finite, $H \in \mathbb{F}_2^{d \times S}$, $b \in \mathbb{F}_2^d \setminus \{0\}$, and
-\[
-  \mathcal{F}_{H,b}^{(k)} := \Bigl\{e \in \binom{S}{k} : H \mathbf{1}_e = b \text{ in } \mathbb{F}_2^d\Bigr\},
-\]
-then $\tau(\mathcal{F}_{H,b}^{(k)}) \le \min\bigl\{|\mathrm{supp}(c^\top H)| : c \in \mathbb{F}_2^d,\; c^\top b = 1\bigr\}$.
+\begin{proposition}\label{prop:parity-barrier}
+Let $\mathcal{F}$ be a hypergraph on $V$, and let $X_c \subseteq V$ be a finite set such that $|e \cap X_c| \equiv 1 \pmod 2$ for every $e \in \mathcal{F}$. Then $X_c$ is a transversal of $\mathcal{F}$ and $\tau(\mathcal{F}) \le |X_c|$. In particular, for finite $S$, $H \in \mathbb{F}_2^{d \times S}$, and $b \in \mathbb{F}_2^d \setminus \{0\}$, the family $\mathcal{F}_{H,b}^{(k)} := \{e \in \binom{S}{k} : H \mathbf{1}_e = b\}$ satisfies $\tau(\mathcal{F}_{H,b}^{(k)}) \le \min\{|\mathrm{supp}(c^\top H)| : c \in \mathbb{F}_2^d,\; c^\top b = 1\}$.
 \end{proposition}
 
 \begin{proof}
-For every $e \in \mathcal{F}$, $|e \cap X_c| \bmod 2 = 1$ implies $|e \cap X_c| \ge 1$, so $e \cap X_c \neq \emptyset$. If $H \mathbf{1}_e = b$ over $\mathbb{F}_2$ and $c^\top b = 1$, then $|e \cap \mathrm{supp}(c^\top H)| \equiv c^\top H \mathbf{1}_e = c^\top b = 1 \pmod 2$.
+Every $e \in \mathcal{F}$ satisfies $|e \cap X_c| \bmod 2 = 1$, hence $e \cap X_c \neq \emptyset$. When $H \mathbf{1}_e = b$ and $c^\top b = 1$ over $\mathbb{F}_2$, we have $|e \cap \mathrm{supp}(c^\top H)| \equiv c^\top H \mathbf{1}_e = 1 \pmod 2$.
 \end{proof}
 
-\begin{remark}[Simplex-code degree slack on the Fano configuration]
-Why cannot $\mathcal{F}_{H,b}^{(k)}$ achieve $\tau > (\frac{3}{4} + \varepsilon)k$ for fixed $d$? Let $L_0, \dots, L_6$ be the seven lines of $\mathrm{PG}(2,2)$, and consider seven candidate edges $A_0, \dots, A_6 \subseteq S$ formed by assigning most vertices of $S$ to seven ``standard'' Fano-complement incidence profiles $[7] \setminus L_j$ (each of incidence degree $4$, i.e., miss-degree $3$). Because the dual of the Fano incidence matrix generates the $[7,3,4]_2$ binary simplex code, every Fano line $L_i$ intersects every Fano complement $[7] \setminus L_j$ in $0$ or $2$ points ($\equiv 0 \pmod 2$). Hence standard vertices contribute $0 \pmod 2$ to $\sum_{i \in L} \mathbf{1}_{v \in A_i}$ for every Fano line $L$, whereas on each independent odd-parity part $X_c$ ($c^\top b = 1$) each edge $A_i$ must have odd intersection $|A_i \cap X_c| \equiv 1 \pmod 2$. Summing over any Fano line $L$ forces the non-standard vertices in $X_c$ to have odd total membership across $L$ for all seven Fano lines $L$; avoiding a single non-standard vertex whose miss-set is empty or a singleton/pair still only saves $O(d)$ units of total degree slack $4|S| - 7k = O(d)$, pinning $|S| \le \frac{7}{4}k + O(d)$ and $\tau(\mathcal{F}_{H,b}^{(k)}) \le |S| - k + O(d) = \frac{3}{4}k + O(d)$. Similarly, the fractional complete-hypergraph threshold
-\[
-  \Sigma^*(r) := \max_{\mathcal{I} \subseteq 2^{[r]} \setminus \{\emptyset\}\text{ intersecting}} \; \max_{\substack{w \ge 0 \\ \sum_{M \ni i} w_M = 1}} \sum_{M \in \mathcal{I}} w_M
-\]
-takes the values $\Sigma^*(3) = 3/2$, $\Sigma^*(4) = 5/3$, $\Sigma^*(5) = 9/5$, $\Sigma^*(6) = 2$ (attained by the four Pasch triples), and $\Sigma^*(7) = 7/3$ (attained by the seven Fano triples), whose reciprocals $1/(\Sigma^*(r) - 1)$ equal $2, 3/2, 5/4, 1, 3/4$, matching~\eqref{eq:efkt-known} for $3 \le r \le 6$ and Erd\H{o}s's conjectured constant $3/4$ at $r = 7$.
+\begin{remark}
+On seven candidate edges $A_0, \dots, A_6 \subseteq S$ in $\mathcal{F}_{H,b}^{(k)}$, most vertices of $S$ can be assigned to the seven Fano-complement incidence profiles $[7] \setminus L_j$ (incidence degree $4$, miss-degree $3$). Since the dual Fano incidence matrix generates the $[7,3,4]_2$ binary simplex code, every Fano line $L_i$ meets every $[7] \setminus L_j$ in $0$ or $2$ elements. Thus standard vertices contribute $0 \pmod 2$ to $\sum_{i \in L} \mathbf{1}_{v \in A_i}$ for each Fano line $L$, so on each odd-parity support $X_c$ ($c^\top b = 1$) only a bounded number of non-standard vertices are needed to satisfy $H \mathbf{1}_{A_i} = b$, leaving $4|S| - 7k = O(d)$ and $\tau(\mathcal{F}_{H,b}^{(k)}) \le \frac{3}{4}k + O(d)$. More generally, for complete hypergraphs the fractional intersecting threshold $\Sigma^*(r) := \max_{\mathcal{I}} \max_{w \ge 0,\, \sum_{M \ni i} w_M = 1} \sum_{M \in \mathcal{I}} w_M$ over pairwise intersecting families $\mathcal{I} \subseteq 2^{[r]} \setminus \{\emptyset\}$ equals $3/2, 5/3, 9/5, 2, 7/3$ for $r = 3,4,5,6,7$, whose reciprocals $1/(\Sigma^*(r)-1)$ are $2, 3/2, 5/4, 1, 3/4$.
 \end{remark}
 
-Table~\ref{tab:small-k} summarizes the Lean-4 certified exact values and intervals for $f(k,7)$ across $1 \le k \le 13$, generated directly by \texttt{scripts/verify\_tables.py} from \texttt{results/erdos644\_summary.json}. (For $k = 4m$ with $m \ge 4$, the parity family of~\cite[Theorem~1]{FKW99} improves the complete-hypergraph lower bound $3m$ by $+1$ to $f(4m,7) \ge 3m + 1$, giving for instance $f(16,7) \in [13,14]$.)
+Table~\ref{tab:small-k} lists the exact values and bounds for $f(k,7)$ ($1 \le k \le 13$) established by our results above. (For $k = 4m$ with $m \ge 4$, the parity construction of~\cite[Theorem~1]{FKW99} improves the complete-hypergraph bound $3m$ by $+1$ to $f(4m,7) \ge 3m + 1$, giving for example $f(16,7) \in [13,14]$.)
 
 \begin{table}[htbp]
 \centering
-\caption{Lean-4 kernel-certified exact values and intervals for $f(k,7)$ ($1 \le k \le 13$).}\label{tab:small-k}
+\caption{Certified exact values and intervals for $f(k,7)$ ($1 \le k \le 13$).}\label{tab:small-k}
 \smallskip
 \begin{tabular}{@{}rccll@{}}
 \toprule
-$k$ & $f(k,7)$ & Exact? & Lower-bound witness (Lean~4) & Upper-bound source (Lean~4) \\
+$k$ & $f(k,7)$ & Exact? & Lower-bound witness & Upper-bound source \\
 \midrule
 $1$  & $2$        & Yes & $K_2^{(1)}$ ($\tau = 2$, Prop.~\ref{prop:boundary}) & $f(1,r) \le 2$ (Prop.~\ref{prop:boundary}) \\
 $2$  & $2$        & Yes & $K_3^{(2)}$ ($\tau = 2$, Prop.~\ref{prop:four-seven-dc}) & $f(k,7) \le k$ (Prop.~\ref{prop:self-bound}) \\
@@ -489,27 +409,27 @@ $13$ & $[11, 12]$ & No  & $K_{23}^{(13)}$ ($\tau = 11$, Thm.~\ref{thm:complete-4
 \end{tabular}
 \end{table}
 
-\section{Formal Verification in Lean 4 and Reproducibility}\label{sec:lean}
+\section{Formalization in Lean 4}\label{sec:lean}
 
-To eliminate case-split omissions of the kind identified in Section~\ref{sec:upper}, we formalized the entire development in Lean~4 (\texttt{leanprover/lean4:v4.36.0}) against Mathlib (\texttt{v4.36.0}). The formalization is organized into six modules imported by the root library \texttt{Erdos644.lean}:
+Because combinatorial case analyses such as Theorem~\ref{thm:seven-eighths} and the $4{,}817$-family enumeration in Theorem~\ref{thm:complete-4m1} are sensitive to boundary conditions, we formalized the proofs in Lean~4 (\texttt{leanprover/lean4:v4.36.0}) with Mathlib (\texttt{v4.36.0}). The library \texttt{Erdos644.lean} imports six modules:
 
 \begin{sloppypar}
 \begin{enumerate}
-\item \texttt{Erdos644/Basic.lean}: Core definitions \texttt{HasFinite\allowbreak{}Transversal}, \texttt{IsValid\allowbreak{}Bound}, and \texttt{subfamily\allowbreak{}Transversal\allowbreak{}Bound} (matching \emph{Formal Conjectures}~\cite{FC26}), together with \texttt{isValidBound\_\allowbreak{}two\_\allowbreak{}mul} ($f(k,r) \le 2k$ for $r \ge 3$) and witness-comparison lemmas.
-\item \texttt{Erdos644/Monotonicity.lean}: The $(b+1)$-auxiliary-vertex sum-type lift proving \texttt{isValidBound\_\allowbreak{}of\_\allowbreak{}succ}, \texttt{subfamily\allowbreak{}Transversal\allowbreak{}Bound\_\allowbreak{}mono\_\allowbreak{}k}, \texttt{f\_\allowbreak{}mono\_\allowbreak{}succ}, and \texttt{f\_\allowbreak{}mono} (Theorem~\ref{thm:monotonicity}).
+\item \texttt{Erdos644/Basic.lean}: Definitions \texttt{HasFinite\allowbreak{}Transversal}, \texttt{IsValid\allowbreak{}Bound}, and \texttt{subfamily\allowbreak{}Transversal\allowbreak{}Bound} (matching~\cite{FC26}), together with \texttt{isValidBound\_\allowbreak{}two\_\allowbreak{}mul} and comparison lemmas.
+\item \texttt{Erdos644/Monotonicity.lean}: The sum-type construction $V \oplus \mathrm{Fin}(b+1)$ proving \texttt{isValidBound\_\allowbreak{}of\_\allowbreak{}succ}, \texttt{subfamily\allowbreak{}Transversal\allowbreak{}Bound\_\allowbreak{}mono\_\allowbreak{}k}, \texttt{f\_\allowbreak{}mono\_\allowbreak{}succ}, and \texttt{f\_\allowbreak{}mono} (Theorem~\ref{thm:monotonicity}).
 \item \texttt{Erdos644/FourCover.lean}: Proofs of \texttt{four\_\allowbreak{}candidate\_\allowbreak{}global\_\allowbreak{}transversal}, \texttt{complementary\_\allowbreak{}pair\_\allowbreak{}four\_\allowbreak{}cover\_\allowbreak{}bound}, \texttt{complementary\_\allowbreak{}pair\_\allowbreak{}four\_\allowbreak{}cover\_\allowbreak{}uniform} (Theorem~\ref{thm:four-cover}), and \texttt{f\_\allowbreak{}le\_\allowbreak{}self\_\allowbreak{}of\_\allowbreak{}seven\_\allowbreak{}le} (Proposition~\ref{prop:self-bound}).
-\item \texttt{Erdos644/RefuteCert.lean}: The $576$-node Farkas and Fano-parity decision tree \texttt{master\allowbreak{}Refute\allowbreak{}Tree} over the $34$ triples on $\mathrm{Fin}\,7$ intersecting $\{0,1,2,3\}$ (covering all $4{,}817$ maximal intersecting triple families: $4{,}793$ via integer Farkas duals uniform in $m \ge 1$ and all $24$ Fano planes via mod-$2$ parity), together with \texttt{sound\_\allowbreak{}check\allowbreak{}Tree} and \texttt{no\_\allowbreak{}intersecting\_\allowbreak{}triple\_\allowbreak{}weights} proved by pure kernel definitional equality (\texttt{rfl}).
-\item \texttt{Erdos644/CompleteFamily.lean}: Incidence-matrix reduction and double-counting theorems \texttt{complete\_\allowbreak{}four\_\allowbreak{}m\_\allowbreak{}add\_\allowbreak{}one\_\allowbreak{}has\_\allowbreak{}prop\_\allowbreak{}seven\_\allowbreak{}two}, \texttt{three\_\allowbreak{}m\_\allowbreak{}add\_\allowbreak{}two\_\allowbreak{}le\_\allowbreak{}f\_\allowbreak{}four\_\allowbreak{}m\_\allowbreak{}add\_\allowbreak{}one} (Theorem~\ref{thm:complete-4m1}), \texttt{complete\_\allowbreak{}has\_\allowbreak{}prop\_\allowbreak{}seven\_\allowbreak{}two\_\allowbreak{}of\_\allowbreak{}four\_\allowbreak{}mul\_\allowbreak{}lt}, \texttt{ceil\_\allowbreak{}three\_\allowbreak{}quarters\_\allowbreak{}le\_\allowbreak{}f} (Proposition~\ref{prop:four-seven-dc}), and exact values \texttt{f\_\allowbreak{}one\_\allowbreak{}eq\_\allowbreak{}two}, \texttt{f\_\allowbreak{}two\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}two}, \texttt{f\_\allowbreak{}three\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}three}, \texttt{f\_\allowbreak{}two\_\allowbreak{}five\_\allowbreak{}eq\_\allowbreak{}three} (Proposition~\ref{prop:boundary}), and \texttt{f\_\allowbreak{}five\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}five} (Corollary~\ref{cor:f57}).
-\item \texttt{Erdos644/SevenEighths.lean}: Complete repaired proof of \texttt{isValidBound\_\allowbreak{}ceil\_\allowbreak{}seven\_\allowbreak{}eighth} and \texttt{f\_\allowbreak{}le\_\allowbreak{}ceil\_\allowbreak{}seven\_\allowbreak{}eighth} (Theorem~\ref{thm:seven-eighths}), exact value \texttt{f\_\allowbreak{}nine\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}eight} (Corollary~\ref{cor:f97}), super-multiplicativity counterexamples \texttt{super\_\allowbreak{}mult\_\allowbreak{}counterexample\_\allowbreak{}five} and \texttt{super\_\allowbreak{}mult\_\allowbreak{}counterexample\_\allowbreak{}nine} (Corollary~\ref{cor:supermult-cex}), and \texttt{affine\_\allowbreak{}parity\_\allowbreak{}hypergraph\_\allowbreak{}transversal\_\allowbreak{}le} (Proposition~\ref{prop:parity-barrier}).
+\item \texttt{Erdos644/RefuteCert.lean}: The $576$-node Farkas and Fano-parity decision tree \texttt{master\allowbreak{}Refute\allowbreak{}Tree} over the $34$ triples on $\mathrm{Fin}\,7$ meeting $\{0,1,2,3\}$ ($4{,}793$ Farkas vectors and $24$ Fano parity checks), with \texttt{sound\_\allowbreak{}check\allowbreak{}Tree} and \texttt{no\_\allowbreak{}intersecting\_\allowbreak{}triple\_\allowbreak{}weights} checked by kernel definitional reduction (\texttt{rfl}).
+\item \texttt{Erdos644/CompleteFamily.lean}: Proofs of \texttt{complete\_\allowbreak{}four\_\allowbreak{}m\_\allowbreak{}add\_\allowbreak{}one\_\allowbreak{}has\_\allowbreak{}prop\_\allowbreak{}seven\_\allowbreak{}two}, \texttt{three\_\allowbreak{}m\_\allowbreak{}add\_\allowbreak{}two\_\allowbreak{}le\_\allowbreak{}f\_\allowbreak{}four\_\allowbreak{}m\_\allowbreak{}add\_\allowbreak{}one} (Theorem~\ref{thm:complete-4m1}), \texttt{complete\_\allowbreak{}has\_\allowbreak{}prop\_\allowbreak{}seven\_\allowbreak{}two\_\allowbreak{}of\_\allowbreak{}four\_\allowbreak{}mul\_\allowbreak{}lt}, \texttt{ceil\_\allowbreak{}three\_\allowbreak{}quarters\_\allowbreak{}le\_\allowbreak{}f} (Proposition~\ref{prop:four-seven-dc}), and exact values \texttt{f\_\allowbreak{}one\_\allowbreak{}eq\_\allowbreak{}two}, \texttt{f\_\allowbreak{}two\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}two}, \texttt{f\_\allowbreak{}three\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}three}, \texttt{f\_\allowbreak{}two\_\allowbreak{}five\_\allowbreak{}eq\_\allowbreak{}three} (Proposition~\ref{prop:boundary}), and \texttt{f\_\allowbreak{}five\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}five} (Corollary~\ref{cor:f57}).
+\item \texttt{Erdos644/SevenEighths.lean}: Proofs of \texttt{isValidBound\_\allowbreak{}ceil\_\allowbreak{}seven\_\allowbreak{}eighth} and \texttt{f\_\allowbreak{}le\_\allowbreak{}ceil\_\allowbreak{}seven\_\allowbreak{}eighth} (Theorem~\ref{thm:seven-eighths}), \texttt{f\_\allowbreak{}nine\_\allowbreak{}seven\_\allowbreak{}eq\_\allowbreak{}eight} (Corollary~\ref{cor:f97}), \texttt{super\_\allowbreak{}mult\_\allowbreak{}counterexample\_\allowbreak{}five} and \texttt{super\_\allowbreak{}mult\_\allowbreak{}counterexample\_\allowbreak{}nine} (Corollary~\ref{cor:supermult-cex}), and \texttt{affine\_\allowbreak{}parity\_\allowbreak{}hypergraph\_\allowbreak{}transversal\_\allowbreak{}le} (Proposition~\ref{prop:parity-barrier}).
 \end{enumerate}
 \end{sloppypar}
 
-Running \texttt{lake build} and \texttt{lake env lean scripts/verify\_axioms.lean} verifies that all $25$ audited declarations compile with zero warnings, zero occurrences of \texttt{sorryAx}, and zero uses of \texttt{Lean.ofReduceBool} or \texttt{Lean.trustCompiler} (\texttt{native\_decide}), depending exclusively on the three standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. (The finite witness verification for the necessity half of Proposition~\ref{prop:complete-iff} and the elementary limit squeeze of Corollary~\ref{cor:non-oscillation} are direct analytic deductions complementing these $25$ kernel-checked declarations.)
+Running \texttt{lake build} and \texttt{lake env lean scripts/\allowbreak{}verify\_\allowbreak{}axioms.lean} confirms that all $25$ audited declarations compile without warnings, without \texttt{sorryAx}, and without \texttt{Lean.of\allowbreak{}Reduce\allowbreak{}Bool} or \texttt{Lean.trust\allowbreak{}Compiler} (\texttt{native\_\allowbreak{}decide}), using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The script \texttt{scripts/\allowbreak{}verify\_\allowbreak{}tables.py} generates \texttt{results/\allowbreak{}erdos644\_\allowbreak{}summary.json} and checks every entry of Table~\ref{tab:small-k}.
 
 \section*{Declarations and Data Availability}
 
 \noindent\textbf{Data and Code Availability.}
-The complete Lean~4 formalization (\texttt{Erdos644}), verification scripts, JSON summary data, and LaTeX source are openly archived at \url{https://github.com/ramuza0113-sketch/erdos-644-transversals-lean4} and permanently deposited on Zenodo at \href{https://doi.org/10.5281/zenodo.25223442}{doi:10.5281/zenodo.25223442} (software, \texttt{v1.0.0}) and \href{https://doi.org/10.5281/zenodo.25223344}{doi:10.5281/zenodo.25223344} (preprint).
+The Lean~4 formalization (\texttt{Erdos644}), verification scripts, JSON summary data, and LaTeX source are archived at \url{https://github.com/ramuza0113-sketch/erdos-644-transversals-lean4} and deposited on Zenodo at \href{https://doi.org/10.5281/zenodo.25223442}{doi:10.5281/zenodo.25223442} (software, \texttt{v1.0.0}) and \href{https://doi.org/10.5281/zenodo.25223344}{doi:10.5281/zenodo.25223344} (preprint).
 
 \medskip
 \noindent\textbf{Funding and Competing Interests.}
@@ -517,7 +437,7 @@ The author received no external funding for this work and declares no competing 
 
 \medskip
 \noindent\textbf{Acknowledgment and AI Disclosure.}
-Generative AI tools (large language model coding and reasoning assistants) were used extensively during this project to assist with literature search, exploratory case analysis, Python verification scripting, manuscript drafting and editing, and Lean~4 proof tactic implementation. Every mathematical proof, cited theorem, and boundary case was checked against primary sources, and all $25$ formal theorems and certificate soundness lemmas were independently verified from first principles by the Lean~4 kernel (\texttt{v4.36.0} with Mathlib). The author assumes full responsibility for the accuracy and originality of the manuscript.
+Generative AI tools (large language model coding and reasoning assistants) were used substantially during this work to assist with literature search, exploratory case analysis, Python verification scripts, manuscript drafting and editing, and Lean~4 tactic proofs. Every mathematical argument, cited result, and boundary case was checked against primary sources, and all $25$ formal theorems and certificate soundness lemmas were verified from first principles by the Lean~4 kernel (\texttt{v4.36.0} with Mathlib). The author takes full responsibility for the accuracy and originality of the paper.
 
 \begin{thebibliography}{99}
 

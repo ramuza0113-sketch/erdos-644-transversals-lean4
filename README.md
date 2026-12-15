@@ -1,6 +1,6 @@
 # Erdős Problem 644: Local-to-Global 2-Transversals in Uniform Hypergraphs (Lean 4 Formalization)
 
-[![Zenodo Preprint](https://img.shields.io/badge/Zenodo%20Preprint-10.5281%2Fzenodo.25223344-blue)](https://doi.org/10.5281/zenodo.25223344)
+[![Zenodo Preprint](https://img.shields.io/badge/Zenodo%20Preprint-10.5281%2Fzenodo.25224235-blue)](https://doi.org/10.5281/zenodo.25224235)
 [![Zenodo Software](https://img.shields.io/badge/Zenodo%20Software-10.5281%2Fzenodo.25223442-blue)](https://doi.org/10.5281/zenodo.25223442)
 
 Pure-kernel **Lean 4 (`v4.36.0` + Mathlib `v4.36.0`)** formalization and accompanying LaTeX manuscript (*"Bounds and exact values for 2-transversals in uniform hypergraphs with property (7,2)"*) for **Erdős Problem 644** ([erdosproblems.com/644](https://www.erdosproblems.com/644)), originally posed by Erdős, Fon-Der-Flaass, Kostochka, and Tuza (`[EFKT92]`, *Siberian Advances in Mathematics* 2 (1992), 82–88) and investigated by Fon-Der-Flaass, Kostochka, and Woodall (`[FKW99]`, *Discrete Mathematics* 207 (1999), 277–284).
